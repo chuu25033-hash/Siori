@@ -50,7 +50,7 @@ export function EntranceActions() {
   if (user) {
     return (
       <div className="flex flex-col items-center gap-4">
-        <p className="font-serif text-sm tracking-[0.2em] text-ink/60 dark:text-kinari/60">
+        <p className="font-serif text-sm tracking-[0.2em] indent-[0.2em] text-ink/60 dark:text-kinari/60">
           おかえりなさい、{user.displayName}さん。
         </p>
         <Button variant="primary" onClick={enter}>
@@ -72,7 +72,7 @@ export function EntranceActions() {
           （サンプルデータ入り）
         </span>
       </Button>
-      <p aria-live="polite" className="mt-2 h-5 font-serif text-xs tracking-[0.15em] text-ink/60 dark:text-kinari/60">
+      <p aria-live="polite" className="mt-2 h-5 font-serif text-xs tracking-[0.15em] indent-[0.15em] text-ink/60 dark:text-kinari/60">
         {notice}
       </p>
     </div>

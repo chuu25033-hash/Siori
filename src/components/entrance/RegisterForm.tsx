@@ -23,7 +23,7 @@ export function RegisterForm({ onSubmit, onCancel }: RegisterFormProps) {
       }}
     >
       <label className="flex flex-col items-center gap-3">
-        <span className="font-serif text-sm tracking-[0.2em] text-ink/70 dark:text-kinari/70">
+        <span className="font-serif text-sm tracking-[0.2em] indent-[0.2em] text-ink/70 dark:text-kinari/70">
           お名前を、ひとつ。
         </span>
         <input

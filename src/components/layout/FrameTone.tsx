@@ -11,12 +11,12 @@ type FrameToneProps = {
 };
 
 /**
- * 縁側ではヘッダーが軒、フッターが板の間（どちらも濃い木）の上に載るため、
- * テーマに関わらず夜の配色（明るい文字）にする。`dark` クラスで dark: バリアントを効かせる。
+ * 縁側ではヘッダー・フッターをバーにせず、風景の上下の暗がり（軒・板の間・ビネット）に直接浮かべる。
+ * そのためテーマに関わらず夜の配色（明るい文字）にする。`dark` クラスで dark: バリアントを効かせる。
  */
 export function FrameTone({ as: Tag, className, children }: FrameToneProps) {
   const pathname = usePathname();
   const onWood = SCENIC_ROUTES.some((route) => pathname.startsWith(route));
 
-  return <Tag className={cn(className, onWood && "dark text-kinari")}>{children}</Tag>;
+  return <Tag className={cn(className, onWood && "dark ink-float text-kinari")}>{children}</Tag>;
 }

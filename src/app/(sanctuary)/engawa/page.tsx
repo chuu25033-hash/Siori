@@ -5,7 +5,7 @@ import { FocusTimer } from "@/components/timer/FocusTimer";
 export default function EngawaPage() {
   return (
     <PageTransition>
-      <main className="flex flex-1 items-center justify-center px-6 py-12">
+      <main className="flex flex-1 items-center justify-center px-6 pt-4 pb-[7vh]">
         <EngawaScenery />
         <FocusTimer />
       </main>

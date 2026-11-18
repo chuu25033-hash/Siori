@@ -8,7 +8,7 @@ type ButtonProps = React.ComponentProps<"button"> & {
 
 export const buttonStyles = (variant: ButtonVariant = "quiet") =>
   cn(
-    "inline-flex min-w-48 items-center justify-center rounded-sm px-6 py-3 font-sans text-sm tracking-[0.2em]",
+    "inline-flex min-w-48 items-center justify-center rounded-sm px-6 py-3 font-sans text-sm tracking-[0.2em] indent-[0.2em]",
     "transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-matcha",
     "disabled:cursor-not-allowed disabled:opacity-50",
     variant === "primary" && "bg-matcha text-washi hover:bg-matcha/90",

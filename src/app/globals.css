@@ -19,6 +19,24 @@
   --font-serif: var(--font-noto-serif-jp), serif;
   --font-sans: var(--font-noto-sans-jp), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-timer: var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+/* すりガラス調の操作 UI（小さなピル・ボタンに限って使う。CLAUDE.md §4.3.4） */
+@utility glass {
+  backdrop-filter: blur(12px) saturate(1.1);
+  background-color: color-mix(in oklab, var(--color-washi) 26%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-washi) 45%, transparent);
+}
+/* タイマー数字の背後に添える、ごく淡い光彩 */
+@utility timer-glow {
+  text-shadow:
+    0 0 1px color-mix(in oklab, var(--color-washi) 35%, transparent),
+    0 0 30px color-mix(in oklab, var(--color-washi) 55%, transparent);
+}
+/* 暗がりに浮かべる文字の、わずかな影 */
+@utility ink-float {
+  text-shadow: 0 1px 10px color-mix(in oklab, var(--color-sumi) 75%, transparent);
 }
 
 body {

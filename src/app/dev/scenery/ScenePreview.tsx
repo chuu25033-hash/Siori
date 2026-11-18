@@ -80,7 +80,7 @@ export function ScenePreview() {
         <div className="flex min-h-dvh items-center justify-center">
           <span
             className={cn(
-              "font-mono text-7xl font-light tracking-wider tabular-nums transition-colors duration-1000 sm:text-8xl",
+              "timer-glow font-timer text-8xl font-extralight tracking-[0.15em] tabular-nums transition-colors duration-1000",
               darkSky ? "text-kinari" : "text-ink",
             )}
           >

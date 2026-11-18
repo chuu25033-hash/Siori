@@ -31,7 +31,8 @@ type SceneryCanvasProps = {
 
 /**
  * 縁側から見える風景（CLAUDE.md §4.3）。奥から
- * 第1層：空と空の粒子 → 第2層：中景 SVG と地上の粒子（蛍・葉・データ片）→ 走査線 → 第3層：縁側フレーム。
+ * 第1層：空・光源・空の粒子 → 第2層：中景 SVG（遠景／動く層／近景）と地上の粒子 → 光の靄・走査線
+ * → 第3層：逆光の縁側フレーム → 上下の暗がり（ビネット）。
  * 和紙の繊維ノイズは body::after（globals.css）が最前面に1枚だけ重ねる。
  */
 export function SceneryCanvas({
@@ -80,6 +81,7 @@ export function SceneryCanvas({
     >
       {/* 第1層 */}
       <div className="sc-sky absolute inset-0" />
+      <div className="sc-sun absolute inset-0" />
       <div className="sc-tint absolute inset-0" />
       <ParticleCanvas kinds={particleKinds.sky} paused={isPowerSaving} paletteKey={skyKey} />
 
@@ -94,6 +96,8 @@ export function SceneryCanvas({
       <ParticleCanvas kinds={particleKinds.ground} paused={isPowerSaving} paletteKey={skyKey} />
       {/* タイマーと操作部の背後を淡く均す。田畑の上にも掛かるよう中景の手前に置く */}
       <div className="sc-veil absolute inset-0" />
+      {/* 上方から差し込む光の靄（静止した1枚を screen で重ねる） */}
+      <div className="sc-halation absolute inset-0" />
       <GlitchOverlay
         chapter={chapter}
         enabled={!cssPaused && chapter >= GLITCH_MIN_CHAPTER}
@@ -102,6 +106,8 @@ export function SceneryCanvas({
 
       {/* 第3層 */}
       <ForegroundFrame isResting={isResting} />
+      {/* 上下の暗がり。ヘッダー・フッターの文字を浮かべる下地 */}
+      <div className="sc-vignette absolute inset-0" />
     </div>
   );
 }
