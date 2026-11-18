@@ -53,3 +53,6 @@ export const PARTICLE_COUNTS = {
   constellation: 12,
   data: 18,
 } as const;
+
+/** 風景の時間帯を判定し直す間隔（実時刻の変化に追従させる） */
+export const CLOCK_REFRESH_MS = 60_000;

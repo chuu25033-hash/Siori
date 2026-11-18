@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { FrameTone } from "@/components/layout/FrameTone";
 import { Navigation } from "@/components/layout/Navigation";
 import { StatusLine } from "@/components/layout/StatusLine";
 
 export function SanctuaryHeader() {
   return (
-    <header className="flex flex-col items-center gap-3 px-6 pt-6 sm:flex-row sm:justify-between sm:px-10">
+    <FrameTone
+      as="header"
+      className="flex flex-col items-center gap-3 px-6 pt-6 sm:flex-row sm:justify-between sm:px-10"
+    >
       <Link
         href="/"
         transitionTypes={["shoji-close"]}
@@ -15,6 +19,6 @@ export function SanctuaryHeader() {
       </Link>
       <Navigation />
       <StatusLine />
-    </header>
+    </FrameTone>
   );
 }

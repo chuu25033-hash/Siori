@@ -1,7 +1,7 @@
 /** 軒先の風鈴。全体と短冊を別周期で揺らし、不規則に見せる */
 export function WindChime() {
   return (
-    <svg className="absolute top-[8.6%] left-[70%] h-auto w-[clamp(36px,3.6vw,60px)]" viewBox="0 0 56 150">
+    <svg className="sc-chime absolute left-[70%] h-auto w-[clamp(36px,3.6vw,60px)]" viewBox="0 0 56 150">
       <g className="sc-sway">
         <path className="sc-string sc-shape sc-w-kin" strokeWidth={1} d="M28 0 L28 24" />
         <path className="sc-chime-glass sc-shape sc-w-kin" d="M12 50 C12 32 18 24 28 24 C38 24 44 32 44 50 Z" />

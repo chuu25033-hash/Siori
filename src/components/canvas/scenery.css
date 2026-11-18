@@ -22,7 +22,13 @@
   --scan-cyan: #7fd8e8;
   --wagashi: #e9b4b4;
   --leaf: color-mix(in oklab, var(--land-ink) 80%, transparent);
+}
 
+/*
+ * 色の補間は表示が落ち着いてから有効にする（data-settled）。
+ * 最初から有効だと、初回表示時に @property の初期値（昼の色）から補間が走ってしまう。
+ */
+.scenery[data-settled="true"] {
   transition:
     --sky-top 5s ease,
     --sky-mid 5s ease,
@@ -93,8 +99,9 @@
 /* タイマー数字の背後をわずかに均して、可読性を保つ */
 .sc-veil {
   background: radial-gradient(
-    ellipse 34% 26% at 50% 46%,
-    color-mix(in oklab, var(--sky-mid) 55%, transparent),
+    ellipse 30% 40% at 50% 52%,
+    color-mix(in oklab, var(--sky-mid) 72%, transparent),
+    color-mix(in oklab, var(--sky-mid) 40%, transparent) 55%,
     transparent 100%
   );
 }
@@ -157,6 +164,35 @@
 }
 
 /* ===== 第3層：縁側フレーム ===== */
+/*
+ * 枠の寸法。軒にはヘッダー、板の間にはフッターが載るため最小値を保証する。
+ * スマホではヘッダーが縦に積まれるので軒を深くする。
+ */
+.scenery {
+  --eave-h: clamp(76px, 9.5vh, 104px);
+  --floor-h: clamp(84px, 17vh, 168px);
+  --pillar-w: clamp(14px, 3.2vw, 48px);
+  --shoji-w: clamp(24px, 5.6vw, 84px);
+}
+@media (width < 40rem) {
+  .scenery {
+    --eave-h: 132px;
+    --shoji-w: 18px;
+  }
+}
+.sc-eave { height: var(--eave-h); }
+.sc-floor { height: var(--floor-h); }
+.sc-pillar { top: 0; bottom: 0; width: var(--pillar-w); height: 100%; }
+.sc-pillar-left { left: 0; }
+.sc-pillar-right { right: 0; }
+.sc-shoji-panel { top: var(--eave-h); bottom: var(--floor-h); width: var(--shoji-w); height: calc(100% - var(--eave-h) - var(--floor-h)); }
+.sc-shoji-left { left: var(--pillar-w); }
+.sc-shoji-right { right: var(--pillar-w); }
+.sc-chime { top: var(--eave-h); }
+.sc-tea { bottom: calc(var(--floor-h) * 0.22); }
+.sc-grass-left { bottom: var(--floor-h); left: calc(var(--pillar-w) + var(--shoji-w) + 6px); }
+.sc-grass-right { bottom: var(--floor-h); right: calc(var(--pillar-w) + var(--shoji-w) + 6px); }
+
 .sc-wood { fill: var(--frame-wood); }
 .sc-wood-dark { fill: var(--frame-dark); }
 .sc-grain { fill: none; stroke: color-mix(in oklab, var(--frame-dark) 55%, transparent); }

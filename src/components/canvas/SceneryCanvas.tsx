@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ForegroundFrame } from "@/components/canvas/ForegroundFrame";
 import { GlitchOverlay } from "@/components/canvas/GlitchOverlay";
 import { MidgroundLayer } from "@/components/canvas/MidgroundLayer";
@@ -48,6 +49,18 @@ export function SceneryCanvas({
   const particleKinds = getParticleKinds(chapter, timeOfDay, isWireframeMode);
   // タブ非表示中は CSS アニメーションとタイマーも止める（Canvas は ParticleCanvas 自身が止める）
   const visible = usePageVisible();
+  // 初回の色が確定してから補間を有効にする（scenery.css の data-settled を参照）
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
   const cssPaused = isPowerSaving || !visible;
 
   if (process.env.NODE_ENV !== "production") {
@@ -63,12 +76,12 @@ export function SceneryCanvas({
       data-chapter={chapter}
       data-paused={cssPaused}
       data-wireframe={isWireframeMode}
+      data-settled={settled}
     >
       {/* 第1層 */}
       <div className="sc-sky absolute inset-0" />
       <div className="sc-tint absolute inset-0" />
       <ParticleCanvas kinds={particleKinds.sky} paused={isPowerSaving} paletteKey={skyKey} />
-      <div className="sc-veil absolute inset-0" />
 
       {/* 第2層 */}
       <MidgroundLayer
@@ -79,6 +92,8 @@ export function SceneryCanvas({
         trainSignal={trainSignal}
       />
       <ParticleCanvas kinds={particleKinds.ground} paused={isPowerSaving} paletteKey={skyKey} />
+      {/* タイマーと操作部の背後を淡く均す。田畑の上にも掛かるよう中景の手前に置く */}
+      <div className="sc-veil absolute inset-0" />
       <GlitchOverlay
         chapter={chapter}
         enabled={!cssPaused && chapter >= GLITCH_MIN_CHAPTER}

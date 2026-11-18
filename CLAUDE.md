@@ -348,6 +348,15 @@ Tailwind のデザイントークンとして `globals.css` の `@theme` に定�
 | `isWireframeMode` | `boolean` | エンディング用ワイヤーフレーム化（§4.5） |
 | `distantLightCount` | `number` | 遠くの灯りの数 |
 
+**縁側での使い方（`components/canvas/EngawaScenery.tsx`）**
+
+- 風景の時間帯は、実時刻とテーマ（昼/夜の縁側）から `features/scenery/resolveSceneryTime()` で決める。UI の文字色はテーマに従うため、空の明るさをテーマに揃えて可読性を保つ。
+  - 夜の縁側：常に夜空。
+  - 昼の縁側：実時刻の空（夜明け・昼・夕方）。実時刻が夜のときは夕方の空で代える。
+- 縁側ではヘッダーが軒、フッターが板の間（どちらも濃い木）の上に載る。そのためテーマに関わらず明るい文字にする（`FrameTone`）。軒と板の間の高さは `scenery.css` の `--eave-h` / `--floor-h` で最小値を保証する。
+- テーマ・省電力は `<html>` に反映済みの値（`useDocumentDisplay`）から読み、テーマが確定する前（SSR 中）は風景を描かない。初回表示時に昼の空から夜の空へ補間が走るのを防ぐためで、色の補間は表示が落ち着いてから有効にする（`data-settled`）。
+- タイマーと操作部の背後は、中景の手前に置いた淡い層（`.sc-veil`）で均してコントラストを保つ。
+
 #### 4.3.4 ルール
 
 - 色はすべて CSS 変数（`components/canvas/scenery.css`）で定義し、TS / SVG 内に生の HEX を書かない。空の色は `@property` で登録して章・時間帯の切替時に補間する。

@@ -12,7 +12,7 @@ const STEAM = [
 export function TeaSet({ visible }: TeaSetProps) {
   return (
     <svg
-      className="sc-tea absolute bottom-[4.5%] left-[24%] h-auto w-[clamp(96px,10vw,160px)]"
+      className="sc-tea absolute left-[24%] h-auto w-[clamp(96px,10vw,160px)]"
       data-visible={visible}
       viewBox="0 0 150 80"
     >

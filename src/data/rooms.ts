@@ -10,3 +10,6 @@ export const ROOMS: readonly Room[] = [
   { href: "/archive", label: "蔵" },
   { href: "/missions", label: "お務め" },
 ];
+
+/** 背景に縁側の風景を描く部屋。ヘッダー・フッターが軒と板の間（濃い木）に載る */
+export const SCENIC_ROUTES: readonly Room["href"][] = ["/engawa"];
