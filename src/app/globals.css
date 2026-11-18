@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-kinari: #f4efe4;
+  --color-washi: #fbf8f1;
+  --color-sumi: #1c1c1e;
+  --color-aitetsu: #2b3a4a;
+  --color-ink: #2e2a25;
+  --color-matcha: #5b7a4b;
+  --color-shu: #c8452d;
+  --color-hikari: #ddefff;
+
+  --ease-shoji: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@theme inline {
+  --font-serif: var(--font-noto-serif-jp), serif;
+  --font-sans: var(--font-noto-sans-jp), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+body {
+  @apply bg-kinari font-sans text-ink antialiased dark:bg-sumi dark:text-kinari;
+}
+
+/*
+ * 和紙の繊維感。feTurbulence を使うのはこの静止オーバーレイ1枚だけ（CLAUDE.md §4.3.4）。
+ * 最前面に置き、動く要素には一切フィルターを掛けない。背景画像として一度ラスタライズされるだけなので負荷はない。
+ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.5;
+  /* ページ遷移中も遷移する中身の上に残す */
+  view-transition-name: washi-grain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark body::after {
+  opacity: 0.25;
+}
+::view-transition-group(washi-grain) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(washi-grain) {
+  display: none;
+}
+::view-transition-new(washi-grain) {
+  animation: none !important;
+}
+
+/* ===== 玄関の立ち上がり ===== */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 1200ms var(--ease-shoji) both;
+}
+[data-power-saving="true"] .rise-in {
+  animation: none;
+}
+
+/* ===== ページ遷移（View Transitions） ===== */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset);
+  }
+  to {
+    translate: 0;
+  }
+}
+/* 引き戸：中央の合わせ目から左右へ開く */
+@keyframes vt-shoji-open {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes vt-shoji-close {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 50% 0 50%);
+  }
+}
+
+/* 玄関 → 縁側：引き戸が開く */
+/* 玄関の文字と縁側の時計が重ならないよう、玄関を先に退かせてから戸を開く */
+::view-transition-old(.shoji-open) {
+  animation: 200ms ease-in both vt-fade-out;
+}
+::view-transition-new(.shoji-open) {
+  animation:
+    600ms var(--ease-shoji) 120ms both vt-shoji-open,
+    400ms ease-out 120ms both vt-fade-in;
+}
+
+/* 縁側 → 玄関：引き戸が閉じる */
+::view-transition-old(.shoji-close) {
+  animation:
+    550ms var(--ease-shoji) both vt-shoji-close,
+    550ms ease-in both vt-fade-out;
+}
+::view-transition-new(.shoji-close) {
+  animation: 450ms ease-out 150ms both vt-fade-in;
+}
+
+/* 部屋の移動：襖を横に引く（奥へ＝左へ、手前へ＝右へ） */
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    200ms ease-in both vt-fade-out,
+    450ms var(--ease-shoji) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    300ms ease-out 150ms both vt-fade-in,
+    450ms var(--ease-shoji) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    200ms ease-in both vt-fade-out,
+    450ms var(--ease-shoji) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    300ms ease-out 150ms both vt-fade-in,
+    450ms var(--ease-shoji) both vt-slide;
+}
+
+/* 省電力・reduced-motion 時は動きを捨ててフェードだけ残す */
+:root[data-power-saving="true"]::view-transition-old(*) {
+  animation: 250ms ease-out both vt-fade-out;
+}
+:root[data-power-saving="true"]::view-transition-new(*) {
+  animation: 250ms ease-out both vt-fade-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*) {
+    animation: 250ms ease-out both vt-fade-out !important;
+  }
+  ::view-transition-new(*) {
+    animation: 250ms ease-out both vt-fade-in !important;
+  }
+}
