@@ -2,18 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { useSetLantern } from "@/components/entrance/EntranceStage";
+import { LanternButton } from "@/components/entrance/LanternButton";
 import { createGuestSeed } from "@/data/guestSeed";
+import { ENTRANCE_LIGHT_MS } from "@/data/scenery";
 import { toDateKey } from "@/lib/date";
 import { userRepository } from "@/lib/repositories";
 import { useGame } from "@/stores/GameProvider";
 import type { User } from "@/types";
 
+/** 発表・動作確認用。`/?sample` で開いたときだけ、開始ボタンで見本の記録を入れる（CLAUDE.md §2.4） */
+const SAMPLE_PARAM = "sample";
+
 export function EntranceActions() {
   const router = useRouter();
   const { replace } = useGame();
-  // undefined = 確認中（SSR 直後）。確認前にボタンを出すと表示が入れ替わってちらつく
+  const setLantern = useSetLantern();
+  // undefined = 確認中（SSR 直後）
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     userRepository.getCurrent().then(setUser);
@@ -21,38 +28,41 @@ export function EntranceActions() {
     router.prefetch("/engawa");
   }, [router]);
 
-  const enter = () => router.push("/engawa", { transitionTypes: ["shoji-open"] });
+  const enter = async () => {
+    setLeaving(true);
+    // 灯がともる（光が広がり、画面がほのかに暖まる）のを見せてから窓辺へ移る。省電力時は待たない
+    setLantern("lit");
+    const powerSaving = document.documentElement.dataset.powerSaving === "true";
+    const lit = new Promise((resolve) => window.setTimeout(resolve, powerSaving ? 0 : ENTRANCE_LIGHT_MS));
 
-  // 擬似ログイン：端末内に滞在の記録がなければ作ってから上がる
-  const start = async () => {
-    if (!user) await userRepository.create({ displayName: "旅の人", isGuest: false });
-    enter();
+    if (new URLSearchParams(window.location.search).has(SAMPLE_PARAM)) {
+      await userRepository.create({ displayName: "ゲスト", isGuest: true });
+      replace(createGuestSeed(toDateKey(new Date())));
+    } else if (!user) {
+      // 擬似ログイン：端末内に滞在の記録がなければ作ってから上がる
+      await userRepository.create({ displayName: "旅の人", isGuest: false });
+    }
+    await lit;
+    router.push("/engawa", { transitionTypes: ["shoji-open"] });
   };
 
-  const startWithSample = async () => {
-    await userRepository.create({ displayName: "ゲスト", isGuest: true });
-    replace(createGuestSeed(toDateKey(new Date())));
-    enter();
+  // ボタンに手が近づくと、ランタンの炎が少し強まる（押したあとは灯ったままにする）
+  const near = (on: boolean) => {
+    if (!leaving) setLantern(on ? "near" : "idle");
   };
 
-  if (user === undefined) return <div className="h-32" aria-hidden />;
-
+  // 文言は初回も継続も同じにし、「ここから始まる」ことを一目で伝える（CLAUDE.md §3.1）
+  // 記録の確認が済むまでは押させない（済む前に押すと、ユーザーを二重に作りうる）
   return (
-    <div className="flex flex-col items-center gap-3">
-      {user && (
-        <p className="mb-1 font-serif text-sm tracking-[0.2em] indent-[0.2em] text-ink/60 dark:text-kinari/60">
-          窓辺のランタンは、まだ灯っています。
-        </p>
-      )}
-      <Button variant="primary" onClick={start}>
-        {user ? "滞在を続ける" : "滞在を始める"}
-      </Button>
-      {/* 既存の記録を見本で上書きしないよう、見本は記録のない端末かゲストのときだけ出す */}
-      {(!user || user.isGuest) && (
-        <Button onClick={startWithSample} className="border-transparent text-ink/70 dark:text-kinari/70">
-          見本の記録で覗く
-        </Button>
-      )}
-    </div>
+    <LanternButton
+      onClick={enter}
+      disabled={user === undefined || leaving}
+      onPointerEnter={() => near(true)}
+      onPointerLeave={() => near(false)}
+      onFocus={() => near(true)}
+      onBlur={() => near(false)}
+    >
+      滞在をはじめる
+    </LanternButton>
   );
 }

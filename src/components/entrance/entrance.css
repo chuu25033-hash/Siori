@@ -1,0 +1,133 @@
+/*
+ * 玄関の雪夜（CLAUDE.md §3.1）。テーマに関わらず夜にする。
+ * 色はここで一元管理し、TS 側はクラス名と CSS 変数だけを参照する。
+ * ランタンは [data-lantern]（EntranceStage）を見て、transform / opacity だけで明るさを変える。
+ */
+.entrance-night {
+  --night-top: #070b14;
+  --night-bottom: #111927;
+  --lantern: #f0a64e;
+  --lantern-core: #ffd79a;
+  --lantern-white: #fff6dc;
+  --lantern-deep: #b5641f;
+  --lantern-metal: #0c0906;
+  --snowbank: #c9d3e2;
+  /* SnowCanvas が読む雪とダイヤモンドダストの色 */
+  --snow: #eef3fb;
+  --dust: #e8f3ff;
+}
+
+.entrance-sky {
+  background: linear-gradient(to bottom, var(--night-top) 0%, var(--night-top) 30%, var(--night-bottom) 100%);
+}
+
+/* ランタンが置かれた雪のほのかな白み（静止） */
+.entrance-snowbank {
+  background: radial-gradient(ellipse 46% 9% at 50% 100%, color-mix(in oklab, var(--snowbank) 12%, transparent), transparent 75%);
+}
+
+/* 文字の背後をごく淡く沈め、雪の粒が文字に重なっても読めるようにする */
+.entrance-veil {
+  background: radial-gradient(ellipse 42% 30% at 50% 44%, color-mix(in oklab, var(--night-top) 55%, transparent), transparent 75%);
+}
+
+/* ===== ランタン ===== */
+.entrance-lantern {
+  left: 50%;
+  bottom: clamp(2rem, 7vh, 4.5rem);
+  width: clamp(2rem, 2.8vw, 2.6rem);
+  aspect-ratio: 60 / 110;
+  translate: -50% 0;
+}
+.entrance-lantern-metal { fill: var(--lantern-metal); }
+.entrance-lantern-metal-stroke { stroke: var(--lantern-metal); }
+.entrance-lantern-wax { fill: var(--lantern-white); opacity: 0.8; }
+.entrance-lantern-rim { fill: var(--lantern); opacity: 0.6; }
+.entrance-lantern-flame-core { fill: var(--lantern-white); }
+
+/* まわりの柔らかなハレーション。炎の位置を中心に置く */
+.entrance-lantern-halo {
+  left: 50%;
+  top: 46%;
+  width: 52vmin;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--lantern-core) 40%, transparent) 0 3%,
+    color-mix(in oklab, var(--lantern) 22%, transparent) 10%,
+    color-mix(in oklab, var(--lantern-deep) 8%, transparent) 30%,
+    transparent 60%
+  );
+  opacity: 0.75;
+  transition:
+    opacity 900ms ease-out,
+    transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+/* 明るさだけをゆっくり揺らす小さな光（点滅させない） */
+.entrance-lantern-flicker {
+  left: 50%;
+  top: 46%;
+  width: 14vmin;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--lantern-core) 30%, transparent), transparent 65%);
+  animation: entrance-flicker 4.6s ease-in-out infinite;
+}
+@keyframes entrance-flicker {
+  0%, 100% { opacity: 0.8; }
+  35% { opacity: 1; }
+  70% { opacity: 0.65; }
+}
+
+/* 炎：外側の g で状態に応じて大きさを変え、内側の g でゆっくり揺らぐ */
+.entrance-lantern-flame,
+.entrance-lantern-sway {
+  transform-origin: 30px 61px;
+}
+.entrance-lantern-flame {
+  transition: transform 700ms ease-out;
+}
+.entrance-lantern-sway {
+  animation: entrance-flame-sway 4.2s ease-in-out infinite;
+}
+@keyframes entrance-flame-sway {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  30% { transform: scale(0.95, 1.06) skewX(-2.5deg); }
+  62% { transform: scale(1.04, 0.96) skewX(1.8deg); }
+}
+
+/* 押したとき、画面全体がほのかに暖まる */
+.entrance-warmth {
+  background: radial-gradient(ellipse 120% 90% at 50% 100%, color-mix(in oklab, var(--lantern) 20%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 1100ms ease-out;
+}
+
+/* ===== ボタンとの連動 ===== */
+[data-lantern="near"] .entrance-lantern-halo {
+  opacity: 1;
+  transform: scale(1.15);
+}
+[data-lantern="near"] .entrance-lantern-flame {
+  transform: scale(1.12);
+}
+[data-lantern="lit"] .entrance-lantern-halo {
+  opacity: 1;
+  transform: scale(2.4);
+}
+[data-lantern="lit"] .entrance-lantern-flame {
+  transform: scale(1.3);
+}
+[data-lantern="lit"] .entrance-warmth {
+  opacity: 1;
+}
+
+[data-power-saving="true"] :is(.entrance-lantern-flicker, .entrance-lantern-sway) {
+  animation: none;
+}
+
+/* 玄関は暗い背景なので、和紙の繊維ノイズは夜の濃さに抑える */
+body:has(.entrance-night)::after {
+  opacity: 0.25;
+}

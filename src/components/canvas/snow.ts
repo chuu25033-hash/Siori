@@ -91,13 +91,15 @@ function spawnDust(w: number, h: number): Dust {
 /** 風：基本の流れに、数十秒周期のゆるやかな強弱を重ねる */
 const windAt = (t: number) => WIND.base + WIND.gust * (0.6 * Math.sin(t * WIND.gustRate) + 0.4 * Math.sin(t * WIND.gustRate * 2.7 + 1.3));
 
-export function createSnow(w: number, h: number): SnowSystem {
+export type SnowCounts = { far: number; mid: number; near: number; dust: number };
+
+export function createSnow(w: number, h: number, counts: SnowCounts = SNOW_COUNTS): SnowSystem {
   const flakes: Flake[] = [
-    ...Array.from({ length: SNOW_COUNTS.far }, () => spawn("far", w, h)),
-    ...Array.from({ length: SNOW_COUNTS.mid }, () => spawn("mid", w, h)),
-    ...Array.from({ length: SNOW_COUNTS.near }, () => spawn("near", w, h)),
+    ...Array.from({ length: counts.far }, () => spawn("far", w, h)),
+    ...Array.from({ length: counts.mid }, () => spawn("mid", w, h)),
+    ...Array.from({ length: counts.near }, () => spawn("near", w, h)),
   ];
-  const dust = Array.from({ length: SNOW_COUNTS.dust }, () => spawnDust(w, h));
+  const dust = Array.from({ length: counts.dust }, () => spawnDust(w, h));
 
   return {
     step(dt, t, cw, ch) {

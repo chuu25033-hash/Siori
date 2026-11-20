@@ -1,38 +1,43 @@
 import { EntranceActions } from "@/components/entrance/EntranceActions";
+import { EntranceBackdrop } from "@/components/entrance/EntranceBackdrop";
+import { EntranceStage } from "@/components/entrance/EntranceStage";
 import { PageTransition } from "@/components/layout/PageTransition";
 
+/**
+ * 玄関。中央に置くのはタイトル・英題・1行の添え文・開始ボタンの4要素だけ（CLAUDE.md §3.1）。
+ * 背景は雪夜なので、テーマに関わらず明るい文字（dark: バリアント）にする。
+ */
 export default function EntrancePage() {
   return (
     <PageTransition>
-      <main className="relative flex min-h-dvh flex-col items-center justify-center px-6 py-16">
-        <div className="rise-in flex flex-col items-center gap-5">
-          <h1 className="flex flex-col items-center gap-4">
-            <ruby className="font-serif text-5xl font-medium tracking-[0.35em] indent-[0.35em] sm:text-6xl">
-              白夜の灯
-              <rt className="pb-2 font-serif text-xs font-normal tracking-[0.5em] text-ink/50 dark:text-kinari/50">
-                びゃくやのあかり
-              </rt>
-            </ruby>
-            <span className="font-mono text-xs tracking-[0.5em] indent-[0.5em] text-ink/50 dark:text-kinari/50">
-              - BYAKUYA NO AKARI -
-            </span>
-          </h1>
-          <p className="rise-in mt-6 max-w-md text-center font-serif text-sm leading-loose tracking-[0.2em] text-ink/70 [animation-delay:400ms] dark:text-kinari/70">
-            年が明けない十二月の窓辺で、
-            <br />
-            あなたが机に向かった時間そのものに、静かな灯を。
-          </p>
-          <p className="rise-in max-w-md text-center font-serif text-xs leading-loose tracking-[0.15em] text-ink/50 [animation-delay:600ms] dark:text-kinari/50">
-            理解の深さに関わらず、あなたが費やした静かな時間が、
-            <br className="hidden sm:inline" />
-            この世界の記憶を繋いでいます。
-          </p>
-        </div>
+      <EntranceStage className="dark">
+        <main className="relative flex min-h-dvh flex-col items-center justify-center px-6 pt-16 pb-[clamp(8rem,22vh,12rem)] text-kinari">
+          <EntranceBackdrop />
 
-        <div className="rise-in mt-14 [animation-delay:900ms]">
-          <EntranceActions />
-        </div>
-      </main>
+          <div className="rise-in flex flex-col items-center">
+            <h1 className="flex flex-col items-center gap-5">
+              <ruby className="font-serif text-5xl font-medium tracking-[0.35em] indent-[0.35em] sm:text-6xl">
+                白夜の灯
+                <rt className="pb-3 font-serif text-[0.65rem] font-normal tracking-[0.9em] indent-[0.9em] text-kinari/45">
+                  びゃくやのあかり
+                </rt>
+              </ruby>
+              {/* 英題は長いので、字間を詰めて狭い画面でも1行に収める */}
+              <span className="text-center font-mono text-[0.65rem] tracking-[0.25em] indent-[0.25em] text-kinari/45 sm:text-xs sm:tracking-[0.35em] sm:indent-[0.35em]">
+                - Leave a Light in the Unending Snow -
+              </span>
+            </h1>
+            {/* 添え文は1行で見せる（狭い画面では字間を詰めて収める） */}
+            <p className="rise-in mt-12 text-center font-serif text-xs leading-loose tracking-[0.12em] whitespace-nowrap text-kinari/70 [animation-delay:500ms] sm:text-sm sm:tracking-[0.22em]">
+              あなたが机に向かった静かな時間に、小さな灯を。
+            </p>
+          </div>
+
+          <div className="rise-in mt-16 [animation-delay:1000ms]">
+            <EntranceActions />
+          </div>
+        </main>
+      </EntranceStage>
     </PageTransition>
   );
 }

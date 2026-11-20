@@ -2,11 +2,19 @@
 
 import { useEffect, useRef } from "react";
 import { createSnow, type SnowPalette } from "@/components/canvas/snow";
-import { FRAME_INTERVAL_MS, MAX_DEVICE_PIXEL_RATIO } from "@/data/scenery";
+import {
+  FRAME_INTERVAL_MS,
+  MAX_DEVICE_PIXEL_RATIO,
+  QUIET_SNOW_COUNTS,
+  QUIET_SNOW_SPEED,
+  SNOW_COUNTS,
+} from "@/data/scenery";
 
 type SnowCanvasProps = {
   /** 省電力：ループを張らず、静止画として1回だけ描く */
   paused: boolean;
+  /** 玄関用：粒子を減らし、ゆっくり降らせる */
+  quiet?: boolean;
 };
 
 const MAX_STEP_SEC = 0.1; // タブ復帰直後などに雪が飛ばないよう、1ステップの経過時間を頭打ちにする
@@ -16,7 +24,7 @@ function readPalette(el: HTMLElement): SnowPalette {
   return { snow: style.getPropertyValue("--snow").trim(), dust: style.getPropertyValue("--dust").trim() };
 }
 
-export function SnowCanvas({ paused }: SnowCanvasProps) {
+export function SnowCanvas({ paused, quiet = false }: SnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -27,7 +35,9 @@ export function SnowCanvas({ paused }: SnowCanvasProps) {
     const palette = readPalette(canvas);
     let width = 0;
     let height = 0;
-    let snow = createSnow(1, 1);
+    const counts = quiet ? QUIET_SNOW_COUNTS : SNOW_COUNTS;
+    const speed = quiet ? QUIET_SNOW_SPEED : 1;
+    let snow = createSnow(1, 1, counts);
     let rafId = 0;
     let last = performance.now();
     let lastDraw = 0;
@@ -44,7 +54,7 @@ export function SnowCanvas({ paused }: SnowCanvasProps) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      snow = createSnow(width, height);
+      snow = createSnow(width, height, counts);
       draw(performance.now());
     };
 
@@ -54,7 +64,7 @@ export function SnowCanvas({ paused }: SnowCanvasProps) {
       const dt = Math.min((now - last) / 1000, MAX_STEP_SEC);
       last = now;
       lastDraw = now;
-      snow.step(dt, now / 1000, width, height);
+      snow.step(dt * speed, (now / 1000) * speed, width, height);
       draw(now);
     };
 
@@ -79,7 +89,7 @@ export function SnowCanvas({ paused }: SnowCanvasProps) {
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [paused]);
+  }, [paused, quiet]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 size-full" />;
 }
