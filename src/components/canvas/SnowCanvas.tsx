@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createSnow } from "@/components/canvas/snow";
+import { createSnow, type SnowPalette } from "@/components/canvas/snow";
 import { FRAME_INTERVAL_MS, MAX_DEVICE_PIXEL_RATIO } from "@/data/scenery";
 
 type SnowCanvasProps = {
@@ -11,6 +11,11 @@ type SnowCanvasProps = {
 
 const MAX_STEP_SEC = 0.1; // タブ復帰直後などに雪が飛ばないよう、1ステップの経過時間を頭打ちにする
 
+function readPalette(el: HTMLElement): SnowPalette {
+  const style = getComputedStyle(el);
+  return { snow: style.getPropertyValue("--snow").trim(), dust: style.getPropertyValue("--dust").trim() };
+}
+
 export function SnowCanvas({ paused }: SnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -19,7 +24,7 @@ export function SnowCanvas({ paused }: SnowCanvasProps) {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    const color = getComputedStyle(canvas).getPropertyValue("--snow").trim();
+    const palette = readPalette(canvas);
     let width = 0;
     let height = 0;
     let snow = createSnow(1, 1);
@@ -29,7 +34,7 @@ export function SnowCanvas({ paused }: SnowCanvasProps) {
 
     const draw = (now: number) => {
       ctx.clearRect(0, 0, width, height);
-      snow.draw(ctx, color, now / 1000);
+      snow.draw(ctx, palette, now / 1000);
     };
 
     const resize = () => {
@@ -49,7 +54,7 @@ export function SnowCanvas({ paused }: SnowCanvasProps) {
       const dt = Math.min((now - last) / 1000, MAX_STEP_SEC);
       last = now;
       lastDraw = now;
-      snow.step(dt, width, height);
+      snow.step(dt, now / 1000, width, height);
       draw(now);
     };
 

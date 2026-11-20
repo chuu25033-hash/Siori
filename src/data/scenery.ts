@@ -1,6 +1,12 @@
-/** 降る雪の粒子数。合計 MAX_PARTICLES を超えないこと（CLAUDE.md §5.2） */
-export const MAX_PARTICLES = 70;
-export const SNOW_COUNTS = { far: 40, near: 22 } as const;
+/**
+ * Canvas の粒子数。合計 MAX_PARTICLES を超えないこと（CLAUDE.md §5.2）。
+ * 遠くの粉雪・中景の雪・手前の大きくぼけた雪・空気中のダイヤモンドダスト
+ */
+export const MAX_PARTICLES = 80;
+export const SNOW_COUNTS = { far: 34, mid: 20, near: 8, dust: 16 } as const;
+
+/** 風（横流れ）の基本の速さと、ゆっくりした強弱（px/秒） */
+export const WIND = { base: 7, gust: 9, gustRate: 0.07 } as const;
 
 /** Canvas の描画解像度の上限（高 DPI での負荷を抑える） */
 export const MAX_DEVICE_PIXEL_RATIO = 2;

@@ -1,93 +1,185 @@
+import type { MountainRange } from "@/components/canvas/landscape/mountains";
+import {
+  ASPECT,
+  FAR_FOREST,
+  FAR_RANGE,
+  MID_FOREST,
+  MID_RANGE,
+  NEAR_RANGE,
+  NEAR_TREES,
+  SNOW_DRIFTS,
+  STARS,
+  TOWN_SCENE,
+  VIEW_BOX,
+} from "@/components/canvas/landscape/scene";
+import { TOWN } from "@/components/canvas/landscape/town";
+
 /**
- * 第2層：遠くの雪化粧の山並み、麓の街の灯り、雪原の木立（静止 SVG）。
- * 遠い山ほど空に溶けるよう淡くし、手前ほど濃いシルエットにする。
+ * 冬の白夜の風景（静止 SVG の層）。奥から
+ * 星 → 遠い山並み（ぼかし）→ 中景の山・谷の靄・林帯・麓の街・手前の丘・木立・雪原 → 明滅する窓 → 最前景の大木。
+ * 明滅する窓明かりは、ぼかしを含む層とは別の SVG に分ける（CLAUDE.md §5.2）。
  */
-
-const VIEW_BOX = "0 0 1600 900";
-
-const FAR_RIDGE =
-  "M0 560 L120 500 L230 530 L360 430 L470 490 L560 450 L700 360 L820 450 L930 410 L1060 470 L1180 390 L1300 460 L1420 420 L1600 500 L1600 900 L0 900 Z";
-const FAR_CAPS =
-  "M330 455 L360 430 L392 452 L375 448 L360 458 Z M660 395 L700 360 L742 392 L720 388 L700 402 L684 392 Z M1145 418 L1180 390 L1218 418 L1196 414 L1180 424 Z";
-const NEAR_RIDGE =
-  "M0 640 L150 580 L260 610 L420 520 L540 590 L640 560 L780 610 L920 540 L1040 600 L1160 570 L1300 620 L1440 560 L1600 610 L1600 900 L0 900 Z";
-const NEAR_CAPS =
-  "M385 545 L420 520 L458 548 L436 544 L420 556 L404 546 Z M885 565 L920 540 L958 566 L936 562 L920 574 Z M1405 584 L1440 560 L1476 586 L1456 582 L1440 592 Z";
-const GROUND = "M0 720 C300 690 520 705 800 700 C1080 695 1300 680 1600 705 L1600 900 L0 900 Z";
-
-/** 麓の街の灯り [x, y, 半径, 明滅するか, 周期s, 遅れs] */
-const TOWN_LIGHTS: [number, number, number, boolean, number, number][] = [
-  [610, 688, 2.4, false, 0, 0],
-  [628, 682, 2, true, 11, 0],
-  [645, 690, 2.6, false, 0, 0],
-  [664, 684, 1.8, true, 8, 2.5],
-  [690, 692, 2.2, false, 0, 0],
-  [712, 686, 2, true, 13, 4],
-  [735, 693, 2.4, false, 0, 0],
-  [930, 690, 2, false, 0, 0],
-  [952, 684, 2.4, true, 10, 1.5],
-  [975, 692, 1.8, false, 0, 0],
-  [1010, 688, 2.2, true, 12, 6],
-];
-
-/** 雪原の木立 [x, 根元の y, 高さ] */
-const TREES: [number, number, number][] = [
-  [80, 760, 120],
-  [140, 770, 90],
-  [1460, 765, 130],
-  [1520, 775, 95],
-  [1390, 772, 70],
-];
-
-function fir(x: number, y: number, h: number) {
-  const w = h * 0.42;
-  // 三段に重なる枝を、ひと筆の輪郭で描く
-  return `M${x} ${y - h} L${x + w * 0.55} ${y - h * 0.62} L${x + w * 0.3} ${y - h * 0.62} L${x + w * 0.8} ${y - h * 0.3} L${x + w * 0.45} ${y - h * 0.3} L${x + w} ${y} L${x - w} ${y} L${x - w * 0.45} ${y - h * 0.3} L${x - w * 0.8} ${y - h * 0.3} L${x - w * 0.3} ${y - h * 0.62} L${x - w * 0.55} ${y - h * 0.62} Z`;
-}
-
 export function WinterLandscape() {
   return (
     <>
-      <svg className="absolute inset-0 size-full" viewBox={VIEW_BOX} preserveAspectRatio="xMidYMax slice">
-        <defs>
-          {/* 灯りのにじみ。動かない光彩の円にだけ掛ける（明滅する灯りの粒には掛けない） */}
-          <filter id="town-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="5" />
-          </filter>
-        </defs>
-        <path className="sc-mtn-far" d={FAR_RIDGE} />
-        <path className="sc-snowcap-far" d={FAR_CAPS} />
-        <path className="sc-mtn-near" d={NEAR_RIDGE} />
-        <path className="sc-snowcap" d={NEAR_CAPS} />
-
-        {/* 遠くの教会の尖塔 */}
-        <path className="sc-steeple" d="M820 694 L820 664 L826 650 L832 664 L832 694 Z" />
-
-        {TOWN_LIGHTS.map(([x, y, r]) => (
-          <circle key={`${x}-${y}`} className="sc-town-glow" cx={x} cy={y} r={r * 4} filter="url(#town-glow)" />
-        ))}
-
-        <path className="sc-ground" d={GROUND} />
-        {TREES.map(([x, y, h]) => (
-          <path key={x} className="sc-tree" d={fir(x, y, h)} />
-        ))}
+      <StarField />
+      <svg className="sc-far absolute inset-0 size-full" viewBox={VIEW_BOX} preserveAspectRatio={ASPECT}>
+        {/* 遠い山は空気に霞むぶん、光と影の境目を大きくぼかす（狭い影の面が縦の筋に見えないように） */}
+        <RangeFilters prefix="far" terminatorBlur={6} />
+        <Range range={FAR_RANGE} tone="far" prefix="far" />
       </svg>
-      {/* 明滅する灯りの粒は別の SVG に分け、動きでぼかしが再計算されないようにする（CLAUDE.md §5.2） */}
-      <svg className="absolute inset-0 size-full" viewBox={VIEW_BOX} preserveAspectRatio="xMidYMax slice">
-        {TOWN_LIGHTS.map(([x, y, r, breathe, dur, delay]) => (
-          <circle
-            key={`${x}-${y}`}
-            className="sc-town-light"
-            cx={x}
-            cy={y}
-            r={r}
-            data-breathe={breathe}
-            style={
-            breathe ? ({ "--dur": `${dur}s`, "--delay": `${delay}s` } as React.CSSProperties) : undefined
-          }
-          />
-        ))}
+      <MiddleGround />
+      <BreathingWindows />
+      <svg className="absolute inset-0 size-full" viewBox={VIEW_BOX} preserveAspectRatio={ASPECT}>
+        <path className="sc-tree-near" d={NEAR_TREES.body} />
+        <path className="sc-tree-near-snow" d={NEAR_TREES.snow} />
       </svg>
     </>
+  );
+}
+
+function StarField() {
+  return (
+    <svg className="absolute inset-0 size-full" viewBox={VIEW_BOX} preserveAspectRatio={ASPECT}>
+      {STARS.map((s, i) => (
+        <circle key={i} className="sc-star" cx={s.x} cy={s.y} r={s.r} opacity={s.o} />
+      ))}
+    </svg>
+  );
+}
+
+type Tone = "far" | "mid" | "near";
+
+/** 山肌と雪原に使う静止したぼかし（SVG ごとに定義する） */
+function RangeFilters({ prefix, terminatorBlur }: { prefix: string; terminatorBlur: number }) {
+  return (
+    <defs>
+      <filter id={`${prefix}-terminator`} x="-5%" y="-5%" width="110%" height="110%">
+        <feGaussianBlur stdDeviation={terminatorBlur} />
+      </filter>
+      <filter id={`${prefix}-gully-soft`} x="-5%" y="-5%" width="110%" height="110%">
+        <feGaussianBlur stdDeviation="0.9" />
+      </filter>
+      <filter id={`${prefix}-drift-shadow`} x="-5%" y="-50%" width="110%" height="200%">
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+    </defs>
+  );
+}
+
+/** 山並み：影の面のシルエット → 光の当たる斜面 → 沢の影と雪の尾根 */
+function Range({ range, tone, prefix }: { range: MountainRange; tone: Tone; prefix: string }) {
+  return (
+    <g>
+      <defs>
+        {/* 光の面は峰で最も明るく、裾へ向かって影の面に溶ける（谷で縦の境目を作らない） */}
+        <linearGradient id={`lit-${tone}`} x1="0" y1={range.top} x2="0" y2={range.base} gradientUnits="userSpaceOnUse">
+          <stop offset="0" style={{ stopColor: `var(--m-${tone}-lit-top)` }} />
+          <stop offset="0.55" style={{ stopColor: `var(--m-${tone}-lit-base)`, stopOpacity: 0.75 }} />
+          <stop offset="1" style={{ stopColor: `var(--m-${tone}-lit-base)`, stopOpacity: 0 }} />
+        </linearGradient>
+        <linearGradient id={`shade-${tone}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: `var(--m-${tone}-shade-top)` }} />
+          <stop offset="1" style={{ stopColor: `var(--m-${tone}-shade-base)` }} />
+        </linearGradient>
+      </defs>
+      <path d={range.silhouette} fill={`url(#shade-${tone})`} />
+      {/* 光と影の境目・沢の筋はぼかして、切り絵の硬い縁にしない（どれも静止した層） */}
+      <path d={range.litFaces} fill={`url(#lit-${tone})`} filter={`url(#${prefix}-terminator)`} />
+      <g filter={`url(#${prefix}-gully-soft)`}>
+        <path className={`sc-gully sc-gully-${tone}`} d={range.shadowGullies} />
+        <path className={`sc-ridge-snow sc-ridge-snow-${tone}`} d={range.snowRidges} />
+      </g>
+    </g>
+  );
+}
+
+function MiddleGround() {
+  return (
+    <svg className="absolute inset-0 size-full" viewBox={VIEW_BOX} preserveAspectRatio={ASPECT}>
+      <RangeFilters prefix="mg" terminatorBlur={2.4} />
+      <defs>
+        <linearGradient id="valley-mist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: "var(--mist)", stopOpacity: 0 }} />
+          <stop offset="0.55" style={{ stopColor: "var(--mist)", stopOpacity: 0.5 }} />
+          <stop offset="1" style={{ stopColor: "var(--mist)", stopOpacity: 0 }} />
+        </linearGradient>
+        <radialGradient id="town-haze">
+          <stop offset="0" style={{ stopColor: "var(--town-light)", stopOpacity: 0.5 }} />
+          <stop offset="0.45" style={{ stopColor: "var(--town-light)", stopOpacity: 0.14 }} />
+          <stop offset="1" style={{ stopColor: "var(--town-light)", stopOpacity: 0 }} />
+        </radialGradient>
+        <filter id="soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
+        {SNOW_DRIFTS.map((_, i) => (
+          <linearGradient key={i} id={`drift-${i}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style={{ stopColor: "var(--snow-crest)" }} />
+            <stop offset="0.16" style={{ stopColor: "var(--snow-body)" }} />
+            <stop offset="1" style={{ stopColor: "var(--snow-hollow)" }} />
+          </linearGradient>
+        ))}
+      </defs>
+
+      {/* 遠い山並みの裾にかかる靄 */}
+      <rect x={-40} y={560} width={1680} height={130} fill="url(#valley-mist)" />
+      <Range range={MID_RANGE} tone="mid" prefix="mg" />
+      <rect x={-40} y={630} width={1680} height={90} fill="url(#valley-mist)" />
+
+      <path className="sc-tree-far" d={FAR_FOREST.body} />
+
+      {/* 麓の街：集落を包む光の靄 → 家並み → 窓明かり */}
+      <ellipse cx={TOWN.center} cy={TOWN.ground - 8} rx={300} ry={58} fill="url(#town-haze)" />
+      <path className="sc-house" d={TOWN_SCENE.houses} />
+      <path className="sc-roof-snow" d={TOWN_SCENE.roofSnow} />
+      <g filter="url(#soft-glow)">
+        {TOWN_SCENE.windows.map((w, i) => (
+          <rect key={i} className="sc-window-glow" x={w.x - 2} y={w.y - 2} width={w.w + 4} height={w.h + 4} />
+        ))}
+        {TOWN_SCENE.lamps.map((l, i) => (
+          <circle key={i} className="sc-window-glow" cx={l.x} cy={l.y} r={4} />
+        ))}
+      </g>
+      {TOWN_SCENE.windows.map((w, i) => (
+        <rect key={i} className="sc-window" x={w.x} y={w.y} width={w.w} height={w.h} />
+      ))}
+      {TOWN_SCENE.lamps.map((l, i) => (
+        <circle key={i} className="sc-window" cx={l.x} cy={l.y} r={1.3} />
+      ))}
+
+      <Range range={NEAR_RANGE} tone="near" prefix="mg" />
+      <path className="sc-tree-mid" d={MID_FOREST.body} />
+      <path className="sc-tree-mid-snow" d={MID_FOREST.snow} />
+
+      {SNOW_DRIFTS.map((drift, i) => (
+        <g key={i}>
+          {/* 吹き溜まりの手前に落ちる青い影（奥の雪面に掛かる） */}
+          {i > 0 && (
+            <path className="sc-drift-shadow" d={drift.crest} transform="translate(0 -7)" filter="url(#mg-drift-shadow)" />
+          )}
+          <path d={drift.fill} fill={`url(#drift-${i})`} />
+          <path className="sc-snow-glint" d={drift.crest} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** ごくゆっくり明滅する窓明かり（ぼかしなしの別 SVG） */
+function BreathingWindows() {
+  return (
+    <svg className="absolute inset-0 size-full" viewBox={VIEW_BOX} preserveAspectRatio={ASPECT}>
+      {TOWN_SCENE.breathing.map((w, i) => (
+        <rect
+          key={i}
+          className="sc-window sc-window-breathe"
+          x={w.x}
+          y={w.y}
+          width={w.w}
+          height={w.h}
+          style={{ "--dur": `${w.dur}s`, "--delay": `${w.delay}s` } as React.CSSProperties}
+        />
+      ))}
+    </svg>
   );
 }

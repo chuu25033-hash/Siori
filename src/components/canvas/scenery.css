@@ -1,31 +1,34 @@
 /*
- * 冬の窓辺の配色・光・動き（CLAUDE.md §5.1〜5.2）。
+ * 冬の白夜の配色・光・動き（CLAUDE.md §5.1〜5.2）。
  * 色はここで一元管理し、TS / SVG 側は CSS 変数とクラス名だけを参照する。
  */
 
 /* 空の色は @property 登録しておくと、テーマ・章の切替時に滑らかに補間される */
-@property --sky-top { syntax: "<color>"; inherits: true; initial-value: #070b16; }
-@property --sky-mid { syntax: "<color>"; inherits: true; initial-value: #111b30; }
-@property --sky-horizon { syntax: "<color>"; inherits: true; initial-value: #24324b; }
-@property --mtn-far { syntax: "<color>"; inherits: true; initial-value: #2c3a52; }
-@property --mtn-near { syntax: "<color>"; inherits: true; initial-value: #1a2438; }
-@property --snow-cap { syntax: "<color>"; inherits: true; initial-value: #c9d4e2; }
-@property --ground { syntax: "<color>"; inherits: true; initial-value: #5d6c86; }
-@property --moon-glow { syntax: "<color>"; inherits: true; initial-value: #c5d3ea; }
+@property --sky-zenith { syntax: "<color>"; inherits: true; initial-value: #060b19; }
+@property --sky-high { syntax: "<color>"; inherits: true; initial-value: #0a1326; }
+@property --sky-mid { syntax: "<color>"; inherits: true; initial-value: #142644; }
+@property --sky-low { syntax: "<color>"; inherits: true; initial-value: #2b4162; }
+@property --sky-horizon { syntax: "<color>"; inherits: true; initial-value: #6b7c93; }
+@property --afterglow { syntax: "<color>"; inherits: true; initial-value: #c9925a; }
+@property --moon { syntax: "<color>"; inherits: true; initial-value: #e9eef8; }
 
 .scenery {
-  /* テーマに関わらず変わらない色 */
-  --wood: #2a1d15;
-  --wood-dark: #120c08;
-  --wood-edge: #4a3424;
-  --tree: #0d1422;
-  --town-light: #f2c27a;
-  --flame: #ffd88a;
-  --flame-core: #fff4d6;
-  --amber: #e8b26a;
-  --lantern-metal: #1b1510;
-  --snow: #f4f7fc;
-  --frost: #e9f1fb;
+  /* ===== テーマに関わらず変わらない色 ===== */
+  --wood: #24180f;
+  --wood-dark: #0e0805;
+  --wood-edge: #3d2a1b;
+  --lantern-metal: #120d09;
+  --flame: #ffc56b;
+  --flame-core: #fff6dc;
+  --amber: #f0a64e;
+  --amber-deep: #b5641f;
+  --wax: #f3dcb5;
+  --town-light: #f2b264;
+  --window: #ffd796;
+  --snow: #f4f8ff;
+  --dust: #e8f3ff;
+  --frost: #e6f0fb;
+  --moonlight: #b9cbe6;
   --shade: #000;
 
   /* 窓枠の寸法。上下の帯にヘッダー・フッターの文字を浮かべる */
@@ -34,132 +37,274 @@
   --post-w: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-/* 夜の窓辺：深い冬の夜 */
+/* ===== 夜の窓辺：凍てつく深い夜の白夜 ===== */
 .scenery[data-theme="night"] {
-  --sky-top: #070b16; --sky-mid: #111b30; --sky-horizon: #24324b;
-  --mtn-far: #2c3a52; --mtn-near: #1a2438; --snow-cap: #c9d4e2; --ground: #5d6c86;
-  --moon-glow: #c5d3ea;
+  --sky-zenith: #060b19; --sky-high: #0a1326; --sky-mid: #142644; --sky-low: #2b4162; --sky-horizon: #6b7c93;
+  --afterglow: #c9925a; --moon: #e9eef8;
+
+  --m-far-lit-top: #8597b3; --m-far-lit-base: #3a4c6a; --m-far-shade-top: #405376; --m-far-shade-base: #24324f;
+  --m-mid-lit-top: #b7c6db; --m-mid-lit-base: #34465f; --m-mid-shade-top: #213357; --m-mid-shade-base: #0f1a31;
+  --m-near-lit-top: #d3dce9; --m-near-lit-base: #46587a; --m-near-shade-top: #1a2945; --m-near-shade-base: #0a1222;
+  --gully: #0b1428; --ridge-snow: #c8d5e8; --mist: #6f82a0;
+
+  --tree-far: #1a2640; --tree-mid: #070d1b; --tree-near: #020409; --tree-snow: #9fb2cc;
+  --house: #0b1222; --roof-snow: #c5d1e2;
+  --snow-crest: #dfe7f2; --snow-body: #8193b0; --snow-hollow: #27354f; --snow-glint: #f4f8ff;
 }
-/* 薄明の窓辺：沈みきらない白夜の淡い空。明るい文字が読める明るさに抑える */
+
+/* ===== 薄明の窓辺：沈みきらない太陽が空全体を一段明るくする白夜 ===== */
 .scenery[data-theme="twilight"] {
-  --sky-top: #22344c; --sky-mid: #4d6582; --sky-horizon: #9fb0c3;
-  --mtn-far: #6d8098; --mtn-near: #3e4f66; --snow-cap: #e6ecf3; --ground: #8e9fb5;
-  --moon-glow: #f0e6d6;
+  --sky-zenith: #1b2c4c; --sky-high: #2b4162; --sky-mid: #435a7c; --sky-low: #6b7c93; --sky-horizon: #b3bfce;
+  --afterglow: #f0bb7c; --moon: #fbf5ea;
+
+  --m-far-lit-top: #b8c4d6; --m-far-lit-base: #7486a2; --m-far-shade-top: #6e81a3; --m-far-shade-base: #4a5c80;
+  --m-mid-lit-top: #dbe3ee; --m-mid-lit-base: #5f7291; --m-mid-shade-top: #3e5276; --m-mid-shade-base: #23324f;
+  --m-near-lit-top: #edf1f7; --m-near-lit-base: #6c7e9c; --m-near-shade-top: #2f4263; --m-near-shade-base: #172238;
+  --gully: #1d2a45; --ridge-snow: #e4ebf4; --mist: #a3b2c7;
+
+  --tree-far: #2a3a58; --tree-mid: #0c1426; --tree-near: #03060d; --tree-snow: #b4c4d9;
+  --house: #121b30; --roof-snow: #d6dfeb;
+  --snow-crest: #eaf0f7; --snow-body: #97a8c2; --snow-hollow: #34445f; --snow-glint: #ffffff;
 }
-/* 二周目の十二月：地平の白みがほんのわずかに強くなる */
-.scenery[data-theme="night"][data-chapter="2"] { --sky-horizon: #2c3c58; --moon-glow: #d6e2f3; }
-.scenery[data-theme="twilight"][data-chapter="2"] { --sky-horizon: #adbccd; }
+
+/* 二周目の十二月：地平の薄明がほんのわずかに白む */
+.scenery[data-theme="night"][data-chapter="2"] { --sky-horizon: #7586a0; }
+.scenery[data-theme="twilight"][data-chapter="2"] { --sky-horizon: #98a8be; }
 
 /* 初回表示の色が確定してから補間を有効にする（@property の初期値から補間が走るのを防ぐ） */
 .scenery[data-settled="true"] {
   transition:
-    --sky-top 4s ease, --sky-mid 4s ease, --sky-horizon 4s ease, --mtn-far 4s ease,
-    --mtn-near 4s ease, --snow-cap 4s ease, --ground 4s ease, --moon-glow 4s ease;
+    --sky-zenith 4s ease, --sky-high 4s ease, --sky-mid 4s ease, --sky-low 4s ease,
+    --sky-horizon 4s ease, --afterglow 4s ease, --moon 4s ease;
 }
 
-/* ===== 第1層：空と月 ===== */
+/* ===== 空：天頂の深い闇から、稜線の薄明へ ===== */
 .sc-sky {
-  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-horizon) 72%, var(--sky-mid) 100%);
+  background: linear-gradient(
+    to bottom,
+    var(--sky-zenith) 0%,
+    var(--sky-high) 20%,
+    var(--sky-mid) 40%,
+    var(--sky-low) 56%,
+    var(--sky-horizon) 68%,
+    var(--sky-low) 100%
+  );
+}
+/* 地平の下に沈みきらない太陽の残光（琥珀）と、稜線に沿う銀青の帯 */
+.sc-afterglow {
+  background:
+    radial-gradient(ellipse 52% 26% at 74% 60%, color-mix(in oklab, var(--afterglow) 40%, transparent), transparent 70%),
+    radial-gradient(ellipse 95% 16% at 50% 64%, color-mix(in oklab, var(--sky-horizon) 55%, transparent), transparent 75%);
+  mix-blend-mode: screen;
 }
 .sc-moon {
   background:
-    radial-gradient(circle at 24% 18%, var(--moon-glow) 0 1.1vmin, transparent 1.3vmin),
-    radial-gradient(circle at 24% 18%, color-mix(in oklab, var(--moon-glow) 30%, transparent), transparent 22vmin);
-  opacity: 0.85;
+    radial-gradient(circle at 21% 16%, var(--moon) 0 1.05vmin, color-mix(in oklab, var(--moon) 70%, transparent) 1.25vmin, transparent 1.6vmin),
+    radial-gradient(circle at 21% 16%, color-mix(in oklab, var(--moon) 30%, transparent), transparent 9vmin),
+    radial-gradient(circle at 21% 16%, color-mix(in oklab, var(--moonlight) 14%, transparent), transparent 34vmin);
+  mix-blend-mode: screen;
+}
+.sc-star { fill: var(--moon); }
+
+/* ===== 山並み ===== */
+.sc-far { filter: blur(0.9px); opacity: 0.92; }
+.sc-gully { fill: none; stroke: var(--gully); stroke-width: 3; stroke-linecap: round; }
+.sc-gully-far { opacity: 0.1; }
+.sc-gully-mid { opacity: 0.3; }
+.sc-gully-near { opacity: 0.34; stroke-width: 3.6; }
+.sc-ridge-snow { fill: none; stroke: var(--ridge-snow); stroke-width: 2.2; stroke-linecap: round; }
+.sc-ridge-snow-far { opacity: 0.06; }
+.sc-ridge-snow-mid { opacity: 0.15; }
+.sc-ridge-snow-near { opacity: 0.16; stroke-width: 2.6; }
+
+/* ===== 林・木立・大木 ===== */
+.sc-tree-far { fill: var(--tree-far); opacity: 0.9; }
+.sc-tree-mid { fill: var(--tree-mid); }
+.sc-tree-mid-snow { fill: var(--tree-snow); opacity: 0.5; }
+.sc-tree-near { fill: var(--tree-near); }
+.sc-tree-near-snow { fill: var(--tree-snow); opacity: 0.22; }
+
+/* ===== 麓の街 ===== */
+.sc-house { fill: var(--house); }
+.sc-roof-snow { fill: var(--roof-snow); opacity: 0.85; }
+.sc-window { fill: var(--window); }
+.sc-window-glow { fill: var(--town-light); opacity: 0.85; }
+/* 窓明かりの一部だけが、十秒前後の周期でごくわずかに明滅する */
+@keyframes window-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.sc-window-breathe { animation: window-breathe var(--dur, 12s) ease-in-out var(--delay, 0s) infinite; }
+
+/* ===== 雪原 ===== */
+.sc-snow-glint { fill: none; stroke: var(--snow-glint); stroke-width: 1.1; opacity: 0.5; }
+.sc-drift-shadow { fill: none; stroke: var(--snow-hollow); stroke-width: 18; opacity: 0.45; }
+/* 空の薄明・街の灯りを照り返す雪面（静止） */
+.sc-snow-glow {
+  background:
+    radial-gradient(ellipse 30% 9% at 50% 80%, color-mix(in oklab, var(--town-light) 30%, transparent), transparent 75%),
+    radial-gradient(ellipse 70% 14% at 50% 82%, color-mix(in oklab, var(--sky-horizon) 22%, transparent), transparent 75%);
+  mix-blend-mode: screen;
 }
 
-/* ===== 第2層：雪山・街 ===== */
-.sc-mtn-far { fill: var(--mtn-far); opacity: 0.7; }
-.sc-mtn-near { fill: var(--mtn-near); }
-.sc-snowcap { fill: var(--snow-cap); }
-.sc-snowcap-far { fill: var(--snow-cap); opacity: 0.45; }
-.sc-ground { fill: var(--ground); }
-.sc-tree { fill: var(--tree); }
-.sc-steeple { fill: var(--tree); opacity: 0.85; }
-.sc-town-light { fill: var(--town-light); }
-.sc-town-glow { fill: var(--town-light); opacity: 0.35; }
-
-/* 街の灯り：数秒〜十数秒周期で、ごくわずかに明滅する */
-@keyframes town-breathe {
-  0%, 100% { opacity: 0.95; }
-  50% { opacity: 0.45; }
+/* ===== 窓ガラス ===== */
+.sc-glass {
+  top: var(--lintel-h);
+  bottom: var(--sill-h);
+  left: var(--post-w);
+  right: var(--post-w);
 }
-.sc-town-light[data-breathe="true"] {
-  animation: town-breathe var(--dur, 9s) ease-in-out var(--delay, 0s) infinite;
+/* 下辺に溜まる結露と冷気、四隅の白いビネット */
+.sc-condensation {
+  background:
+    linear-gradient(to top, color-mix(in oklab, var(--frost) 16%, transparent), transparent 14%),
+    radial-gradient(ellipse 26% 30% at 0% 100%, color-mix(in oklab, var(--frost) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 26% 30% at 100% 100%, color-mix(in oklab, var(--frost) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 18% 20% at 0% 0%, color-mix(in oklab, var(--frost) 9%, transparent), transparent 70%),
+    radial-gradient(ellipse 18% 20% at 100% 0%, color-mix(in oklab, var(--frost) 9%, transparent), transparent 70%);
+}
+/* ガラスに映り込む、ごく淡い斜めの反射 */
+.sc-glass-sheen {
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    color-mix(in oklab, var(--moonlight) 5%, transparent) 38%,
+    transparent 46%,
+    transparent 70%,
+    color-mix(in oklab, var(--moonlight) 3%, transparent) 76%,
+    transparent 82%
+  );
 }
 
-/* ===== 第3層：窓枠・ランタン ===== */
+/* ===== 窓枠 ===== */
 .sc-veil {
   /* タイマーと操作部の背後を淡く均す */
-  background: radial-gradient(ellipse 38% 34% at 50% 46%, color-mix(in oklab, var(--sky-top) 38%, transparent), transparent 75%);
-}
-.sc-frost {
-  background:
-    radial-gradient(ellipse 30% 24% at 0% 100%, color-mix(in oklab, var(--frost) 22%, transparent), transparent 70%),
-    radial-gradient(ellipse 26% 20% at 100% 100%, color-mix(in oklab, var(--frost) 18%, transparent), transparent 70%),
-    radial-gradient(ellipse 20% 14% at 0% 0%, color-mix(in oklab, var(--frost) 10%, transparent), transparent 70%);
+  background: radial-gradient(ellipse 36% 32% at 50% 45%, color-mix(in oklab, var(--sky-zenith) 42%, transparent), transparent 75%);
 }
 .sc-lintel {
   inset: 0 0 auto 0;
   height: var(--lintel-h);
-  background: linear-gradient(to bottom, var(--wood-dark), var(--wood) 85%, var(--wood-edge));
-  box-shadow: 0 6px 18px color-mix(in oklab, var(--shade) 45%, transparent);
+  background: linear-gradient(to bottom, var(--wood-dark), var(--wood) 82%, var(--wood-edge));
+  box-shadow: 0 8px 22px color-mix(in oklab, var(--shade) 55%, transparent);
 }
 .sc-sill {
   inset: auto 0 0 0;
   height: var(--sill-h);
-  background: linear-gradient(to bottom, var(--wood-edge), var(--wood) 10%, var(--wood-dark));
-  box-shadow: 0 -4px 16px color-mix(in oklab, var(--shade) 40%, transparent);
+  background: linear-gradient(to bottom, var(--wood-edge), var(--wood) 9%, var(--wood-dark));
+  box-shadow: 0 -5px 18px color-mix(in oklab, var(--shade) 45%, transparent);
 }
 .sc-post {
   top: 0;
   bottom: 0;
   width: var(--post-w);
-  background: linear-gradient(to right, var(--wood-dark), var(--wood) 60%, var(--wood-edge));
+  background: linear-gradient(to right, var(--wood-dark), var(--wood) 62%, var(--wood-edge));
 }
 .sc-post-left { left: 0; }
 .sc-post-right { right: 0; transform: scaleX(-1); }
 .sc-muntin {
   top: var(--lintel-h);
   bottom: var(--sill-h);
-  width: 0.4rem;
+  width: 0.38rem;
   background: linear-gradient(to right, var(--wood-dark), var(--wood) 50%, var(--wood-dark));
-  opacity: 0.92;
 }
 .sc-muntin-left { left: 22%; }
 .sc-muntin-right { right: 22%; }
+/* 月光の側（左）の窓枠の内縁に冷たいリムライト */
+.sc-rim-cool {
+  top: var(--lintel-h);
+  bottom: var(--sill-h);
+  left: calc(var(--post-w) - 1px);
+  width: 2px;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--moonlight) 45%, transparent), color-mix(in oklab, var(--moonlight) 12%, transparent));
+}
+/* ランタンの側（右）の窓枠の内縁と、窓台の縁に暖かいリムライト（下ほど強い） */
+.sc-rim-warm {
+  top: 35%;
+  bottom: var(--sill-h);
+  right: calc(var(--post-w) - 1px);
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--amber) 70%, transparent));
+}
+.sc-sill::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: radial-gradient(ellipse 30% 100% at 87% 50%, color-mix(in oklab, var(--amber) 80%, transparent), transparent 80%);
+}
 
-/* ランタンの光が窓台と窓枠を琥珀色に染める（静止） */
+/* ===== ランタン ===== */
+.sc-lantern-anchor {
+  right: 12%;
+  bottom: calc(var(--sill-h) * 0.5);
+  width: clamp(3.8rem, 6.6vw, 5.8rem);
+  aspect-ratio: 60 / 110;
+}
+/* 窓台・窓枠・ガラス・雪面へ広がる光（静止。screen で重ねる） */
 .sc-lantern-spill {
   background:
-    radial-gradient(ellipse 22% 26% at 82% 100%, color-mix(in oklab, var(--amber) 32%, transparent), transparent 70%),
-    radial-gradient(ellipse 9% 12% at 82% calc(100% - var(--sill-h) * 0.9), color-mix(in oklab, var(--amber) 28%, transparent), transparent 75%);
+    radial-gradient(ellipse 34% 30% at 85% 100%, color-mix(in oklab, var(--amber) 34%, transparent), transparent 72%),
+    radial-gradient(ellipse 50% 45% at 85% 88%, color-mix(in oklab, var(--amber-deep) 22%, transparent), transparent 70%);
   mix-blend-mode: screen;
 }
-.sc-lantern {
-  right: 14%;
-  bottom: calc(var(--sill-h) * 0.55);
-  width: clamp(3.2rem, 6vw, 5rem);
+.sc-lantern-halo {
+  left: 50%;
+  top: 48%;
+  width: 76vmin;
+  height: 76vmin;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--flame-core) 70%, transparent) 0 2%,
+    color-mix(in oklab, var(--flame) 50%, transparent) 5%,
+    color-mix(in oklab, var(--amber) 22%, transparent) 16%,
+    color-mix(in oklab, var(--amber-deep) 8%, transparent) 32%,
+    transparent 55%
+  );
+  mix-blend-mode: screen;
 }
-.sc-lantern-metal { fill: var(--lantern-metal); }
-.sc-lantern-glass { fill: color-mix(in oklab, var(--amber) 22%, transparent); }
-.sc-candle { fill: var(--snow); opacity: 0.9; }
-.sc-flame { fill: var(--flame); transform-origin: 50% 100%; transform-box: fill-box; }
+.sc-lantern-shadow {
+  left: -30%;
+  right: -30%;
+  bottom: -7%;
+  height: 12%;
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in oklab, var(--shade) 55%, transparent), transparent 70%);
+}
+.sc-lantern-wax-top { fill: var(--flame-core); opacity: 0.85; }
+.sc-lantern-bar { fill: var(--lantern-metal); opacity: 0.55; }
+.sc-lantern-rim { fill: var(--amber); opacity: 0.7; }
+.sc-flame { transform-origin: 30px 61px; }
 .sc-flame-core { fill: var(--flame-core); }
 
 /* 炎の揺らぎ：数秒周期のごく小さな変化（点滅させない） */
 @keyframes flame-sway {
-  0%, 100% { transform: scale(1, 1) skewX(0deg); opacity: 1; }
-  30% { transform: scale(0.96, 1.05) skewX(-2deg); opacity: 0.93; }
-  65% { transform: scale(1.03, 0.97) skewX(1.5deg); opacity: 0.97; }
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  30% { transform: scale(0.95, 1.06) skewX(-2.5deg); }
+  62% { transform: scale(1.04, 0.96) skewX(1.8deg); }
 }
 .sc-flame { animation: flame-sway 4.2s ease-in-out infinite; }
 
-/* 上下の暗がり（ヘッダー・フッターの文字の下地） */
+/* 炎のまわりの小さな光の芯。ハレーション（静止）とは別の要素で、明るさだけをゆっくり揺らす */
+.sc-lantern-flicker {
+  left: 50%;
+  top: 46%;
+  width: 280%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--flame) 40%, transparent), transparent 60%);
+  animation: lantern-flicker 3.7s ease-in-out infinite;
+}
+@keyframes lantern-flicker {
+  0%, 100% { opacity: 0.85; }
+  40% { opacity: 1; }
+  70% { opacity: 0.75; }
+}
+
+/* 上下と四隅の暗がり（明暗の差を強め、ヘッダー・フッターの文字の下地にする） */
 .sc-vignette {
   background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--shade) 35%, transparent), transparent 22%, transparent 78%, color-mix(in oklab, var(--shade) 35%, transparent)),
-    radial-gradient(ellipse 80% 70% at 50% 50%, transparent 60%, color-mix(in oklab, var(--shade) 30%, transparent));
+    linear-gradient(to bottom, color-mix(in oklab, var(--shade) 40%, transparent), transparent 22%, transparent 76%, color-mix(in oklab, var(--shade) 40%, transparent)),
+    radial-gradient(ellipse 85% 75% at 50% 48%, transparent 55%, color-mix(in oklab, var(--shade) 42%, transparent));
 }
 
 /* ===== 省電力・タブ非表示：すべての CSS アニメーションを止める ===== */
