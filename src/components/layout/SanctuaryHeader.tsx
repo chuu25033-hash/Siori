@@ -7,15 +7,15 @@ export function SanctuaryHeader() {
   return (
     <FrameTone
       as="header"
-      className="flex flex-col items-center gap-3 px-6 pt-6 sm:flex-row sm:justify-between sm:px-10"
+      className="peripheral flex flex-col items-center gap-3 px-6 pt-6 sm:flex-row sm:justify-between sm:px-10"
     >
       <Link
         href="/"
         transitionTypes={["shoji-close"]}
-        className="font-serif text-sm tracking-[0.3em] text-ink/70 transition-colors hover:text-matcha dark:text-kinari/70"
+        className="font-serif text-sm tracking-[0.3em] text-ink/70 transition-colors hover:text-matcha dark:text-kinari/70 dark:hover:text-kohaku"
         aria-label="玄関へ戻る"
       >
-        記憶の栞
+        白夜の灯
       </Link>
       <Navigation />
       <StatusLine />

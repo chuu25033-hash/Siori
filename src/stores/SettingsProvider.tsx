@@ -6,9 +6,15 @@ import type { DisplaySettings } from "@/types";
 
 const ENTITY = "settings";
 
+const DEFAULT_SETTINGS: DisplaySettings = {
+  theme: "system",
+  powerSaving: false,
+  volumes: { wind: 0.5, fire: 0.4 },
+};
+
 type SettingsContextValue = {
   settings: DisplaySettings;
-  /** いま夜の縁側（ダーク）が表示されているか */
+  /** いま夜の窓辺（ダーク）が表示されているか */
   isNight: boolean;
   update: (patch: Partial<DisplaySettings>) => void;
 };
@@ -35,13 +41,18 @@ function applyToDocument(settings: DisplaySettings): boolean {
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   // SSR と初回ハイドレーションを一致させるため、既定値で始めて effect 内で復元する
-  const [settings, setSettings] = useState<DisplaySettings>({ theme: "system", powerSaving: false });
+  const [settings, setSettings] = useState<DisplaySettings>(DEFAULT_SETTINGS);
   const [isNight, setIsNight] = useState(false);
 
   useEffect(() => {
-    const stored = readJson<DisplaySettings>(ENTITY);
+    const stored = readJson<Partial<DisplaySettings>>(ENTITY);
+    // 以前の版の保存データには volumes がないので既定値で補う
     // eslint-disable-next-line react-hooks/set-state-in-effect -- LocalStorage はマウント後にしか読めない
-    setSettings(stored ?? { theme: "system", powerSaving: prefersReducedMotion() });
+    setSettings(
+      stored
+        ? { ...DEFAULT_SETTINGS, ...stored, volumes: { ...DEFAULT_SETTINGS.volumes, ...stored.volumes } }
+        : { ...DEFAULT_SETTINGS, powerSaving: prefersReducedMotion() },
+    );
   }, []);
 
   useEffect(() => {

@@ -11,6 +11,7 @@
   --color-matcha: #5b7a4b;
   --color-shu: #c8452d;
   --color-hikari: #ddefff;
+  --color-kohaku: #e8b26a;
 
   --ease-shoji: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -131,8 +132,8 @@ body::after {
   }
 }
 
-/* 玄関 → 縁側：引き戸が開く */
-/* 玄関の文字と縁側の時計が重ならないよう、玄関を先に退かせてから戸を開く */
+/* 玄関 → 窓辺：引き戸が開く */
+/* 玄関の文字と窓辺の時計が重ならないよう、玄関を先に退かせてから戸を開く */
 ::view-transition-old(.shoji-open) {
   animation: 200ms ease-in both vt-fade-out;
 }
@@ -142,7 +143,7 @@ body::after {
     400ms ease-out 120ms both vt-fade-in;
 }
 
-/* 縁側 → 玄関：引き戸が閉じる */
+/* 窓辺 → 玄関：引き戸が閉じる */
 ::view-transition-old(.shoji-close) {
   animation:
     550ms var(--ease-shoji) both vt-shoji-close,
@@ -192,4 +193,43 @@ body::after {
   ::view-transition-new(*) {
     animation: 250ms ease-out both vt-fade-in !important;
   }
+}
+
+/* ===== フォーカスモード（CLAUDE.md §3.2） =====
+ * 集中中は周縁 UI を退かせ、時計と風景だけにする。マウス移動等で data-awake が付く間だけ戻す */
+.peripheral {
+  transition: opacity 900ms var(--ease-shoji);
+}
+:root[data-focus="true"]:not([data-awake="true"]) .peripheral {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ===== 静かに現れる・消える ===== */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drift-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.fade-in {
+  animation: fade-in 700ms var(--ease-shoji) both;
+}
+.drift-in {
+  animation: drift-in 1400ms var(--ease-shoji) both;
+}
+[data-power-saving="true"] :is(.fade-in, .drift-in) {
+  animation-duration: 1ms;
+}
+
+/* ===== 縦書きの記録 ===== */
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  line-break: strict;
 }

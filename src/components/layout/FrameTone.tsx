@@ -11,7 +11,7 @@ type FrameToneProps = {
 };
 
 /**
- * 縁側ではヘッダー・フッターをバーにせず、風景の上下の暗がり（軒・板の間・ビネット）に直接浮かべる。
+ * 窓辺ではヘッダー・フッターをバーにせず、窓枠の上下の暗がり（鴨居・窓台・ビネット）に直接浮かべる。
  * そのためテーマに関わらず夜の配色（明るい文字）にする。`dark` クラスで dark: バリアントを効かせる。
  */
 export function FrameTone({ as: Tag, className, children }: FrameToneProps) {

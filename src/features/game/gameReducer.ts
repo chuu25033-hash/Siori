@@ -1,0 +1,128 @@
+import { ARCHIVE_DAYS, archiveId, findArchive } from "@/data/archives";
+import { DAYS_IN_DECEMBER, LAMP_COST_PER_DAY, MAX_CHAPTER } from "@/data/balance";
+import type { ChapterId, GameState, StudyLog } from "@/types";
+
+export type GameAction =
+  | { type: "hydrate"; state: GameState }
+  | { type: "recordSession"; log: StudyLog }
+  | { type: "setReflection"; logId: string; reflection: string }
+  | { type: "advanceDay" }
+  | { type: "claimMission"; missionId: string; rewardLamps: number }
+  | { type: "markArchiveRead"; archiveId: string }
+  | { type: "grantLamps"; amount: number };
+
+/** 「翌日へ」を押したときに何が起きるか */
+export type AdvanceOutcome = {
+  chapter: ChapterId;
+  day: number;
+  /** 十二月三十一日から次の章の一日へ巻き戻った */
+  looped: boolean;
+  /** その日に解放された記録（なければ情景テキストを出す） */
+  archiveId: string | null;
+};
+
+/** 記録が用意されている解放日なら、その ID を返す */
+function archiveFor(chapter: ChapterId, day: number): string | null {
+  if (!(ARCHIVE_DAYS as readonly number[]).includes(day)) return null;
+  const id = archiveId(chapter, day);
+  return findArchive(id) ? id : null;
+}
+
+export function createInitialGameState(): GameState {
+  const first = archiveFor(1, 1);
+  return {
+    lamps: 0,
+    totalLampsEarned: 0,
+    chapter: 1,
+    worldDay: 1,
+    studyLogs: [],
+    unlockedArchives: first ? [first] : [],
+    readArchives: [],
+    completedMissions: [],
+  };
+}
+
+export function canAdvanceDay(state: GameState): boolean {
+  return state.lamps >= LAMP_COST_PER_DAY;
+}
+
+/** 翌日の章と日。三十一日の次は一月一日ではなく、次の章の十二月一日（CLAUDE.md §4.4） */
+export function getAdvanceOutcome(state: GameState): AdvanceOutcome {
+  const looped = state.worldDay >= DAYS_IN_DECEMBER;
+  const chapter = (looped ? Math.min(state.chapter + 1, MAX_CHAPTER) : state.chapter) as ChapterId;
+  const day = looped ? 1 : state.worldDay + 1;
+  return { chapter, day, looped, archiveId: archiveFor(chapter, day) };
+}
+
+/** 暦をめくった回数（お務めの判定用）。保存せず章と日から求める */
+export function daysAdvanced(state: GameState): number {
+  return (state.chapter - 1) * DAYS_IN_DECEMBER + state.worldDay - 1;
+}
+
+const addUnique = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
+
+export function gameReducer(state: GameState, action: GameAction): GameState {
+  switch (action.type) {
+    case "hydrate":
+      return action.state;
+    case "recordSession":
+      return {
+        ...state,
+        studyLogs: [...state.studyLogs, action.log],
+        lamps: state.lamps + action.log.lampsEarned,
+        totalLampsEarned: state.totalLampsEarned + action.log.lampsEarned,
+      };
+    case "setReflection":
+      return {
+        ...state,
+        studyLogs: state.studyLogs.map((log) =>
+          log.id === action.logId ? { ...log, reflection: action.reflection.trim() || undefined } : log,
+        ),
+      };
+    case "advanceDay": {
+      if (!canAdvanceDay(state)) return state;
+      const outcome = getAdvanceOutcome(state);
+      return {
+        ...state,
+        lamps: state.lamps - LAMP_COST_PER_DAY,
+        chapter: outcome.chapter,
+        worldDay: outcome.day,
+        unlockedArchives: outcome.archiveId
+          ? addUnique(state.unlockedArchives, outcome.archiveId)
+          : state.unlockedArchives,
+      };
+    }
+    case "claimMission":
+      if (state.completedMissions.includes(action.missionId)) return state;
+      return {
+        ...state,
+        completedMissions: [...state.completedMissions, action.missionId],
+        lamps: state.lamps + action.rewardLamps,
+        totalLampsEarned: state.totalLampsEarned + action.rewardLamps,
+      };
+    case "markArchiveRead":
+      return { ...state, readArchives: addUnique(state.readArchives, action.archiveId) };
+    case "grantLamps":
+      return {
+        ...state,
+        lamps: state.lamps + action.amount,
+        totalLampsEarned: state.totalLampsEarned + action.amount,
+      };
+  }
+}
+
+/** 保存データの形を確かめる（壊れた・古いデータで落ちないように） */
+export function isGameState(value: unknown): value is GameState {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.lamps === "number" &&
+    typeof v.totalLampsEarned === "number" &&
+    typeof v.chapter === "number" &&
+    typeof v.worldDay === "number" &&
+    Array.isArray(v.studyLogs) &&
+    Array.isArray(v.unlockedArchives) &&
+    Array.isArray(v.readArchives) &&
+    Array.isArray(v.completedMissions)
+  );
+}

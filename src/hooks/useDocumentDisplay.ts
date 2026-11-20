@@ -25,7 +25,7 @@ function getSnapshot(): DocumentDisplay {
 /**
  * <html> に反映済みのテーマ・省電力設定を読む。
  * ThemeScript が描画前に反映するため、SettingsProvider の復元を待たずに初回から正しい値が得られる
- * （待つと、夜の縁側でも一度昼の空を描いてから夜へ補間されてしまう）。
+ * （待つと、夜の窓辺でも一度薄明の空を描いてから夜へ補間されてしまう）。
  * SSR 中は null（未確定）を返す。
  */
 export function useDocumentDisplay(): DocumentDisplay | null {

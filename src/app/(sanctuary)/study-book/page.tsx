@@ -1,10 +1,13 @@
 import { PageTransition } from "@/components/layout/PageTransition";
-import { RoomPlaceholder } from "@/components/layout/RoomPlaceholder";
+import { Room } from "@/components/layout/Room";
+import { StudyBook } from "@/components/study-book/StudyBook";
 
 export default function StudyBookPage() {
   return (
     <PageTransition>
-      <RoomPlaceholder title="書斎" note="まだ、帳面は白いまま。" />
+      <Room title="書斎">
+        <StudyBook />
+      </Room>
     </PageTransition>
   );
 }

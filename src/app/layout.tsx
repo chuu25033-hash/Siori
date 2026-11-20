@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import { AmbientAudioProvider } from "@/components/audio/AmbientAudioProvider";
 import { ThemeScript } from "@/components/layout/ThemeScript";
+import { GameProvider } from "@/stores/GameProvider";
 import { SettingsProvider } from "@/stores/SettingsProvider";
 import "./globals.css";
 
@@ -31,8 +33,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "記憶の栞 - SHIORI -",
-  description: "静かな縁側で、今日の学びを綴る。",
+  title: "白夜の灯 - BYAKUYA NO AKARI -",
+  description: "年が明けない十二月の窓辺で、あなたが机に向かった時間そのものに、静かな灯を。",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -46,7 +48,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeScript />
       </head>
       <body className="min-h-full">
-        <SettingsProvider>{children}</SettingsProvider>
+        <SettingsProvider>
+          <GameProvider>
+            <AmbientAudioProvider>{children}</AmbientAudioProvider>
+          </GameProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

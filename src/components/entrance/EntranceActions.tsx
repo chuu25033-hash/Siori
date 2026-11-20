@@ -3,78 +3,56 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { RegisterForm } from "@/components/entrance/RegisterForm";
+import { createGuestSeed } from "@/data/guestSeed";
+import { toDateKey } from "@/lib/date";
 import { userRepository } from "@/lib/repositories";
+import { useGame } from "@/stores/GameProvider";
 import type { User } from "@/types";
-
-type View = "menu" | "register";
 
 export function EntranceActions() {
   const router = useRouter();
+  const { replace } = useGame();
   // undefined = 確認中（SSR 直後）。確認前にボタンを出すと表示が入れ替わってちらつく
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [view, setView] = useState<View>("menu");
-  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     userRepository.getCurrent().then(setUser);
-    // 縁側が遷移と同じコミットで描画されないと、引き戸の enter アニメーションが発火しない
+    // 窓辺が遷移と同じコミットで描画されないと、引き戸の enter アニメーションが発火しない
     router.prefetch("/engawa");
   }, [router]);
 
   const enter = () => router.push("/engawa", { transitionTypes: ["shoji-open"] });
 
-  const login = async () => {
-    // Phase 1 の擬似ログイン：端末内の記録があればそのまま上がる
-    const current = await userRepository.getCurrent();
-    if (current) return enter();
-    setNotice("この端末には、まだ滞在の記録がないようです。");
+  // 擬似ログイン：端末内に滞在の記録がなければ作ってから上がる
+  const start = async () => {
+    if (!user) await userRepository.create({ displayName: "旅の人", isGuest: false });
+    enter();
   };
 
-  const startAsGuest = async () => {
+  const startWithSample = async () => {
     await userRepository.create({ displayName: "ゲスト", isGuest: true });
+    replace(createGuestSeed(toDateKey(new Date())));
     enter();
   };
 
-  const register = async (displayName: string) => {
-    await userRepository.create({ displayName, isGuest: false });
-    enter();
-  };
-
-  if (user === undefined) return <div className="h-44" aria-hidden />;
-
-  if (view === "register") {
-    return <RegisterForm onSubmit={register} onCancel={() => setView("menu")} />;
-  }
-
-  if (user) {
-    return (
-      <div className="flex flex-col items-center gap-4">
-        <p className="font-serif text-sm tracking-[0.2em] indent-[0.2em] text-ink/60 dark:text-kinari/60">
-          おかえりなさい、{user.displayName}さん。
-        </p>
-        <Button variant="primary" onClick={enter}>
-          縁側へ上がる
-        </Button>
-      </div>
-    );
-  }
+  if (user === undefined) return <div className="h-32" aria-hidden />;
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <Button variant="primary" onClick={login}>
-        ログイン
+      {user && (
+        <p className="mb-1 font-serif text-sm tracking-[0.2em] indent-[0.2em] text-ink/60 dark:text-kinari/60">
+          窓辺のランタンは、まだ灯っています。
+        </p>
+      )}
+      <Button variant="primary" onClick={start}>
+        {user ? "滞在を続ける" : "滞在を始める"}
       </Button>
-      <Button onClick={() => setView("register")}>新規登録</Button>
-      <Button onClick={startAsGuest} className="border-transparent text-ink/70 dark:text-kinari/70">
-        ゲスト体験
-        <span className="ml-2 text-xs tracking-normal text-ink/50 dark:text-kinari/50">
-          （サンプルデータ入り）
-        </span>
-      </Button>
-      <p aria-live="polite" className="mt-2 h-5 font-serif text-xs tracking-[0.15em] indent-[0.15em] text-ink/60 dark:text-kinari/60">
-        {notice}
-      </p>
+      {/* 既存の記録を見本で上書きしないよう、見本は記録のない端末かゲストのときだけ出す */}
+      {(!user || user.isGuest) && (
+        <Button onClick={startWithSample} className="border-transparent text-ink/70 dark:text-kinari/70">
+          見本の記録で覗く
+        </Button>
+      )}
     </div>
   );
 }

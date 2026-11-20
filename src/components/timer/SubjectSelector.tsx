@@ -1,19 +1,23 @@
 "use client";
 
-import { MOCK_SUBJECTS } from "@/data/mock";
 import { cn } from "@/lib/cn";
+import type { Subject } from "@/types";
 
 type SubjectSelectorProps = {
+  subjects: readonly Subject[];
+  /** 今日の共鳴科目 */
+  resonanceId: string | null;
   value: string | null;
   onChange: (subjectId: string | null) => void;
 };
 
-/** 科目を選ぶ、すりガラスのピル。共鳴科目には抹茶色の小さな灯を添える */
-export function SubjectSelector({ value, onChange }: SubjectSelectorProps) {
+/** 科目を選ぶ、すりガラスのピル。今日の共鳴科目には琥珀色の小さな灯を添える */
+export function SubjectSelector({ subjects, resonanceId, value, onChange }: SubjectSelectorProps) {
   return (
     <div role="radiogroup" aria-label="科目" className="flex flex-wrap items-center justify-center gap-2.5">
-      {MOCK_SUBJECTS.map((subject) => {
+      {subjects.map((subject) => {
         const active = value === subject.id;
+        const resonance = subject.id === resonanceId;
         return (
           <button
             key={subject.id}
@@ -21,21 +25,21 @@ export function SubjectSelector({ value, onChange }: SubjectSelectorProps) {
             role="radio"
             aria-checked={active}
             onClick={() => onChange(active ? null : subject.id)}
+            title={resonance ? "今日の共鳴科目（灯が一・二倍に）" : undefined}
             className={cn(
-              "glass flex items-center gap-2 rounded-full px-4 py-1.5 font-sans text-xs tracking-[0.2em] transition-all duration-500",
+              "glass flex items-center gap-2 rounded-full border-washi/20 bg-washi/8 px-4 py-1.5 font-sans text-xs tracking-[0.2em] transition-all duration-500",
               "focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current",
-              "dark:border-washi/20 dark:bg-washi/8",
               active
-                ? "border-washi/80 bg-washi/60 text-ink dark:border-washi/45 dark:bg-washi/18 dark:text-kinari"
-                : "text-ink/65 hover:text-ink dark:text-kinari/60 dark:hover:text-kinari",
+                ? "border-washi/45 bg-washi/18 text-kinari"
+                : "text-kinari/60 hover:text-kinari",
             )}
           >
             {subject.name}
-            {subject.resonance && (
+            {resonance && (
               <span
-                aria-label="共鳴科目"
-                title="共鳴科目"
-                className="size-1.5 rounded-full bg-matcha shadow-[0_0_6px_var(--color-matcha)]"
+                role="img"
+                aria-label="今日の共鳴科目"
+                className="size-1.5 rounded-full bg-kohaku shadow-[0_0_6px_var(--color-kohaku)]"
               />
             )}
           </button>

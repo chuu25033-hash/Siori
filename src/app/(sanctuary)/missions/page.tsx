@@ -1,10 +1,13 @@
 import { PageTransition } from "@/components/layout/PageTransition";
-import { RoomPlaceholder } from "@/components/layout/RoomPlaceholder";
+import { Room } from "@/components/layout/Room";
+import { MissionBoard } from "@/components/missions/MissionBoard";
 
 export default function MissionsPage() {
   return (
     <PageTransition>
-      <RoomPlaceholder title="お務め" note="木札は、これから掛けられる。" />
+      <Room title="お務め">
+        <MissionBoard />
+      </Room>
     </PageTransition>
   );
 }

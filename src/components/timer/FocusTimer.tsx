@@ -1,45 +1,86 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ModeSelector } from "@/components/timer/ModeSelector";
 import { StartButton } from "@/components/timer/StartButton";
 import { SubjectSelector } from "@/components/timer/SubjectSelector";
-import { MOCK_PROGRESS } from "@/data/mock";
-import { formatInWorldDate } from "@/lib/kanji";
+import { TimerControls } from "@/components/timer/TimerControls";
+import { WorldCalendar } from "@/components/window/WorldCalendar";
+import { RITSUDO } from "@/data/balance";
+import { DEFAULT_SUBJECTS, subjectName } from "@/data/subjects";
+import { getResonanceSubjectId } from "@/features/study/summarize";
+import { displaySeconds, formatClock, type ActiveTimer } from "@/features/timer/timer";
+import { useToday } from "@/hooks/useToday";
+import { useTimer } from "@/stores/TimerProvider";
 import type { TimerMode } from "@/types";
 
-// Phase 1 は見た目のみ。計測は Phase 2 でタイムスタンプ基準の状態機械に置き換える
-const DISPLAY: Record<TimerMode, { time: string; phase: string }> = {
-  ritsudo: { time: "25:00", phase: "集中" },
-  mukyu: { time: "00:00", phase: "計測" },
+const IDLE_CLOCK: Record<TimerMode, string> = {
+  ritsudo: formatClock(RITSUDO.focusMinutes * 60),
+  mukyu: formatClock(0),
 };
 
+function phaseLabel(timer: ActiveTimer | null, mode: TimerMode): string {
+  if (!timer) return mode === "ritsudo" ? "律動" : "無窮";
+  if (timer.pausedAt !== null) return "一息ついています";
+  if (timer.phase === "break") return "休憩";
+  if (timer.phase === "longBreak") return "長い休憩";
+  return timer.subjectId ? subjectName(timer.subjectId) : "集中";
+}
+
 export function FocusTimer() {
+  const { timer, now, start, pause, resume } = useTimer();
+  const today = useToday();
   const [mode, setMode] = useState<TimerMode>("ritsudo");
   const [subjectId, setSubjectId] = useState<string | null>(null);
-  const display = DISPLAY[mode];
+  const resonanceId = today ? getResonanceSubjectId(DEFAULT_SUBJECTS, today) : null;
+
+  const begin = () => start(mode, subjectId, subjectId !== null && subjectId === resonanceId);
+
+  // Space で始める／一息つく／続ける（入力欄やボタンにフォーカスがあるときは邪魔しない）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return;
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, button, a, [role=dialog]")) return;
+      e.preventDefault();
+      if (!timer) begin();
+      else if (timer.phase === "focus") (timer.pausedAt === null ? pause : resume)();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const clock = timer ? formatClock(displaySeconds(timer, now)) : IDLE_CLOCK[mode];
 
   return (
-    <section aria-label="集中タイマー" className="flex flex-col items-center gap-[clamp(1rem,3.6vh,2.25rem)]">
-      <ModeSelector value={mode} onChange={setMode} />
+    <section aria-label="集中タイマー" className="flex flex-col items-center gap-[clamp(1rem,3.2vh,2rem)]">
+      <div className="peripheral h-10">{!timer && <ModeSelector value={mode} onChange={setMode} />}</div>
 
       <div className="flex flex-col items-center gap-[clamp(0.5rem,1.6vh,1rem)]">
-        <span className="pl-[0.5em] font-serif text-xs tracking-[0.5em] text-ink/60 dark:text-kinari/60">
-          {display.phase}
+        <span className="pl-[0.5em] font-serif text-xs tracking-[0.5em] text-kinari/65">
+          {phaseLabel(timer, mode)}
         </span>
-        <time className="timer-glow pl-[0.15em] font-timer text-[clamp(3.75rem,min(12vw,15vh),8.5rem)] leading-none font-extralight tracking-[0.15em] tabular-nums">
-          {display.time}
+        <time className="timer-glow pl-[0.15em] font-timer text-[clamp(3.75rem,min(12vw,15vh),8.5rem)] leading-none font-extralight tracking-[0.15em] text-kinari tabular-nums">
+          {clock}
         </time>
-        {/* 置き時計に添えた暦 */}
-        <span className="flex items-center gap-3 font-serif text-xs tracking-[0.35em] text-ink/60 dark:text-kinari/60">
-          <span aria-hidden className="h-px w-8 bg-current opacity-40" />
-          <span className="pl-[0.35em]">{formatInWorldDate(MOCK_PROGRESS.inWorldDate)}</span>
-          <span aria-hidden className="h-px w-8 bg-current opacity-40" />
-        </span>
+        <WorldCalendar />
       </div>
 
-      <SubjectSelector value={subjectId} onChange={setSubjectId} />
-      <StartButton label="始める" />
+      {timer ? (
+        <TimerControls />
+      ) : (
+        <>
+          <div className="peripheral">
+            <SubjectSelector
+              subjects={DEFAULT_SUBJECTS}
+              resonanceId={resonanceId}
+              value={subjectId}
+              onChange={setSubjectId}
+            />
+          </div>
+          <StartButton label="始める" onClick={begin} />
+        </>
+      )}
     </section>
   );
 }
