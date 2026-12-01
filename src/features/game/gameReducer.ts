@@ -6,6 +6,7 @@ export type GameAction =
   | { type: "hydrate"; state: GameState }
   | { type: "recordSession"; log: StudyLog }
   | { type: "setReflection"; logId: string; reflection: string }
+  | { type: "mergeLogs"; logs: StudyLog[] }
   | { type: "advanceDay" }
   | { type: "claimMission"; missionId: string; rewardLamps: number }
   | { type: "markArchiveRead"; archiveId: string }
@@ -61,6 +62,26 @@ export function daysAdvanced(state: GameState): number {
 
 const addUnique = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
+/**
+ * 別の端末で残した学習記録を取り込む。灯の残高は変えない（ゲーム状態の同期は第12回）。
+ * 同じ ID は端末側を優先し、端末側に一言がなければ届いた一言を添える。変化がなければ元の配列を返す。
+ */
+export function mergeStudyLogs(local: StudyLog[], incoming: readonly StudyLog[]): StudyLog[] {
+  const byId = new Map(incoming.map((log) => [log.id, log]));
+  let changed = false;
+  const updated = local.map((log) => {
+    const remote = byId.get(log.id);
+    byId.delete(log.id);
+    if (!log.reflection && remote?.reflection) {
+      changed = true;
+      return { ...log, reflection: remote.reflection };
+    }
+    return log;
+  });
+  if (byId.size === 0 && !changed) return local;
+  return [...updated, ...byId.values()];
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case "hydrate":
@@ -72,6 +93,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         lamps: state.lamps + action.log.lampsEarned,
         totalLampsEarned: state.totalLampsEarned + action.log.lampsEarned,
       };
+    case "mergeLogs": {
+      const merged = mergeStudyLogs(state.studyLogs, action.logs);
+      return merged === state.studyLogs ? state : { ...state, studyLogs: merged };
+    }
     case "setReflection":
       return {
         ...state,

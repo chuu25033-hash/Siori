@@ -9,7 +9,10 @@ import {
   isGameState,
   type AdvanceOutcome,
 } from "@/features/game/gameReducer";
+import { getStudyLogRepository } from "@/lib/repositories";
+import type { StudyLogRepository } from "@/lib/repositories/types";
 import { readJson, writeJson } from "@/lib/storage";
+import { useAuth } from "@/stores/AuthProvider";
 import type { GameState, StudyLog } from "@/types";
 
 const ENTITY = "game";
@@ -51,10 +54,48 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (ready) writeJson(ENTITY, state);
   }, [ready, state]);
 
-  const recordSession = useCallback((log: StudyLog) => dispatch({ type: "recordSession", log }), []);
+  // ログイン中は、学習記録を Supabase にも残す（別の端末の書斎でも見られるように）
+  const { account } = useAuth();
+  const userId = account?.id ?? null;
+  const userIdRef = useRef(userId);
+  useEffect(() => {
+    userIdRef.current = userId;
+  }, [userId]);
+
+  useEffect(() => {
+    const repo = getStudyLogRepository();
+    if (!ready || !userId || !repo) return;
+    let cancelled = false;
+    repo
+      .list(userId)
+      .then((logs) => !cancelled && dispatch({ type: "mergeLogs", logs }))
+      .catch((error: unknown) => console.warn("学習記録を読み込めませんでした", error));
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, userId]);
+
+  // 送れなくても端末内には残っているので、計測の流れは止めない
+  const remote = useCallback((run: (repo: StudyLogRepository, userId: string) => Promise<void>) => {
+    const repo = getStudyLogRepository();
+    const id = userIdRef.current;
+    if (!repo || !id) return;
+    run(repo, id).catch((error: unknown) => console.warn("学習記録を送れませんでした", error));
+  }, []);
+
+  const recordSession = useCallback(
+    (log: StudyLog) => {
+      dispatch({ type: "recordSession", log });
+      remote((repo, id) => repo.save(id, log));
+    },
+    [remote],
+  );
   const setReflection = useCallback(
-    (logId: string, reflection: string) => dispatch({ type: "setReflection", logId, reflection }),
-    [],
+    (logId: string, reflection: string) => {
+      dispatch({ type: "setReflection", logId, reflection });
+      remote((repo, id) => repo.setReflection(id, logId, reflection));
+    },
+    [remote],
   );
   const advanceDay = useCallback(() => {
     const current = stateRef.current;

@@ -9,6 +9,7 @@ import {
   gameReducer,
   getAdvanceOutcome,
   isGameState,
+  mergeStudyLogs,
 } from "./gameReducer";
 
 describe("createInitialGameState", () => {
@@ -140,4 +141,33 @@ describe("isGameState", () => {
       expect(isGameState(value)).toBe(false);
     },
   );
+});
+
+describe("mergeStudyLogs / mergeLogs", () => {
+  it("別の端末の記録を加え、灯の残高は変えない", () => {
+    const local = makeLog({ id: "a" });
+    const remote = makeLog({ id: "b", lampsEarned: 40 });
+    const state = makeState({ studyLogs: [local], lamps: 10, totalLampsEarned: 10 });
+    const next = gameReducer(state, { type: "mergeLogs", logs: [remote] });
+    expect(next.studyLogs.map((l) => l.id)).toEqual(["a", "b"]);
+    expect(next.lamps).toBe(10);
+    expect(next.totalLampsEarned).toBe(10);
+  });
+
+  it("同じ ID は端末側を優先し、重ねない", () => {
+    const local = makeLog({ id: "a", minutes: 25 });
+    expect(mergeStudyLogs([local], [{ ...local, minutes: 99 }])).toEqual([local]);
+  });
+
+  it("端末側に一言がなければ、届いた一言を添える", () => {
+    const local = makeLog({ id: "a" });
+    const merged = mergeStudyLogs([local], [{ ...local, reflection: "眺めていた。" }]);
+    expect(merged[0].reflection).toBe("眺めていた。");
+  });
+
+  it("変化がなければ同じ状態を返す（無駄な保存をしない）", () => {
+    const local = makeLog({ id: "a" });
+    const state = makeState({ studyLogs: [local] });
+    expect(gameReducer(state, { type: "mergeLogs", logs: [local] })).toBe(state);
+  });
 });

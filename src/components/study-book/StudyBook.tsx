@@ -4,6 +4,8 @@ import { useState } from "react";
 import { LogList } from "@/components/study-book/LogList";
 import { RealCalendar } from "@/components/study-book/RealCalendar";
 import { SubjectBalance } from "@/components/study-book/SubjectBalance";
+import { SubjectEditor } from "@/components/study-book/SubjectEditor";
+import { SyncAccount } from "@/components/study-book/SyncAccount";
 import { Paper } from "@/components/ui/Paper";
 import {
   minutesByDate,
@@ -15,6 +17,7 @@ import {
 import { useToday } from "@/hooks/useToday";
 import { formatMinutes } from "@/lib/kanji";
 import { useGame } from "@/stores/GameProvider";
+import { useSubjects } from "@/stores/SubjectsProvider";
 import type { DateKey } from "@/types";
 
 const RECENT_REFLECTIONS = 6;
@@ -22,10 +25,11 @@ const RECENT_REFLECTIONS = 6;
 /** 書斎：現実の実日付で、積み重ね・科目のバランス・残した一言を振り返る */
 export function StudyBook() {
   const { ready, state } = useGame();
+  const { ready: subjectsReady, subjects } = useSubjects();
   const today = useToday();
   const [selected, setSelected] = useState<DateKey | null>(null);
 
-  if (!ready || !today) return null;
+  if (!ready || !subjectsReady || !today) return null;
 
   const logs = state.studyLogs;
   const day = selected ?? today;
@@ -64,18 +68,32 @@ export function StudyBook() {
         <h2 className="mb-4 font-serif text-sm tracking-[0.3em]">
           {Number(day.slice(5, 7))}月{Number(day.slice(8))}日の記録
         </h2>
-        <LogList logs={dayLogs} empty="この日は、机に向かわなかったようです。そんな日もあります。" />
+        <LogList logs={dayLogs} subjects={subjects} empty="この日は、机に向かわなかったようです。そんな日もあります。" />
       </Paper>
 
       <Paper className="p-6">
         <h2 className="mb-1 font-serif text-sm tracking-[0.3em]">科目のかたち</h2>
         <p className="mb-4 font-sans text-[0.7rem] tracking-[0.15em] text-ink/50 dark:text-kinari/50">これまでの学習時間</p>
-        <SubjectBalance minutesBySubject={minutesBySubject(logs)} />
+        <SubjectBalance minutesBySubject={minutesBySubject(logs)} subjects={subjects} />
+      </Paper>
+
+      <Paper className="p-6">
+        <h2 className="mb-1 font-serif text-sm tracking-[0.3em]">科目の整え</h2>
+        <p className="mb-4 font-sans text-[0.7rem] tracking-[0.15em] text-ink/50 dark:text-kinari/50">
+          窓辺で選ぶ科目。しまっても、これまでの記録は残ります
+        </p>
+        <SubjectEditor />
+      </Paper>
+
+      <Paper className="p-6">
+        <h2 className="mb-4 font-serif text-sm tracking-[0.3em]">記録の同期</h2>
+        <SyncAccount />
       </Paper>
 
       <Paper className="p-6">
         <h2 className="mb-4 font-serif text-sm tracking-[0.3em]">残した一言</h2>
         <LogList
+          subjects={subjects}
           logs={reflectionsNewestFirst(logs).slice(0, RECENT_REFLECTIONS)}
           empty="計測の終わりに、立ち止まって考えたことを一言残せます。"
           showDate

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { AmbientAudioProvider } from "@/components/audio/AmbientAudioProvider";
 import { ThemeScript } from "@/components/layout/ThemeScript";
+import { AuthProvider } from "@/stores/AuthProvider";
 import { GameProvider } from "@/stores/GameProvider";
 import { SettingsProvider } from "@/stores/SettingsProvider";
+import { SubjectsProvider } from "@/stores/SubjectsProvider";
 import "./globals.css";
 
 const notoSerif = Noto_Serif_JP({
@@ -49,9 +51,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full">
         <SettingsProvider>
-          <GameProvider>
-            <AmbientAudioProvider>{children}</AmbientAudioProvider>
-          </GameProvider>
+          <AuthProvider>
+            <GameProvider>
+              <SubjectsProvider>
+                <AmbientAudioProvider>{children}</AmbientAudioProvider>
+              </SubjectsProvider>
+            </GameProvider>
+          </AuthProvider>
         </SettingsProvider>
       </body>
     </html>

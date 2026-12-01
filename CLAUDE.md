@@ -98,7 +98,7 @@
 ```
 src/
 ├─ app/
-│  ├─ layout.tsx            # ルート：フォント・SettingsProvider・GameProvider・AmbientAudioProvider
+│  ├─ layout.tsx            # ルート：フォント・SettingsProvider・GameProvider・SubjectsProvider・AmbientAudioProvider
 │  ├─ globals.css           # トークン・和紙ノイズ・ページ遷移
 │  ├─ page.tsx              # / 玄関
 │  ├─ (sanctuary)/          # 滞在中の空間（ヘッダー/フッター・TimerProvider）
@@ -114,7 +114,7 @@ src/
 │  ├─ window/               # WorldCalendar（日付表示と翌日へ）, DayTurnOverlay, LoopModal, DebugLampButton
 │  ├─ timer/                # FocusTimer, ModeSelector, SubjectSelector, StartButton, SessionResultModal
 │  ├─ audio/                # AmbientAudioProvider, AmbientMixer
-│  ├─ study-book/           # RealCalendar, SubjectBalance, ReflectionList, StudySummary
+│  ├─ study-book/           # RealCalendar, SubjectBalance, SubjectEditor, ReflectionList, StudySummary
 │  ├─ archive/              # ArchiveShelf, RecordViewer
 │  └─ missions/             # MissionTag, ShuinStamp
 ├─ features/                # ドメインロジック（React 非依存の純粋関数）
@@ -126,7 +126,7 @@ src/
 │  └─ study/                # 学習記録の集計
 ├─ data/                    # 静的マスタ（balance, chapters, archives, sceneNotes, missions, subjects, guestSeed, scenery, rooms）
 ├─ lib/                     # storage, date, kanji, audio, repositories
-├─ stores/                  # SettingsProvider, GameProvider, TimerProvider
+├─ stores/                  # SettingsProvider, GameProvider, SubjectsProvider, TimerProvider
 ├─ hooks/
 ├─ test/                   # テスト用の共通ヘルパー（makeLog, makeState）
 └─ types/
@@ -134,13 +134,15 @@ src/
 
 ### 2.3 状態管理
 
-グローバル状態は以下の3つ。すべて Context + `useReducer`/`useState`、LocalStorage に永続化する。
+グローバル状態は以下の4つ。すべて Context + `useReducer`/`useState`、LocalStorage に永続化する。
+加えて `AuthProvider`（Supabase のログイン状態。セッションは supabase-js が保持）をルートに置き、`GameProvider` はログイン中だけ学習記録を `StudyLogRepository` 経由で Supabase にも保存する。
 
 1. `SettingsProvider`：テーマ（薄明の窓辺／夜の窓辺）、省電力、環境音の音量。
 2. `GameProvider`：ゲーム進行（§4.1 の `GameState`）。ロジックは `features/game/gameReducer.ts`（純粋関数）。
-3. `TimerProvider`：稼働中のタイマー。`(sanctuary)/layout.tsx` に置き、部屋を移動しても計測が続く。リロード時は LocalStorage から復元。
+3. `SubjectsProvider`：科目の一覧（追加・名前の変更・しまう／戻す）。ロジックは `features/subjects/subjects.ts`（純粋関数）。保存がなければ `DEFAULT_SUBJECTS` で始める。
+4. `TimerProvider`：稼働中のタイマー。`(sanctuary)/layout.tsx` に置き、部屋を移動しても計測が続く。リロード時は LocalStorage から復元。
 
-- LocalStorage キーは `shiori:v1:<entity>`（`settings` / `user` / `game` / `timer`）。※旧名称のまま据え置き（既存データを保つため）。
+- LocalStorage キーは `shiori:v1:<entity>`（`settings` / `user` / `game` / `subjects` / `timer`）。※旧名称のまま据え置き（既存データを保つため）。
 - LocalStorage へのアクセスは `useEffect` 後に行い、SSR／ハイドレーション不一致を防ぐ。復元前は `ready === false` として数字を出さない。
 - 描画中に `new Date()` を呼ばない（Cache Components の静的化を妨げる）。今日の日付は `useToday()`（サーバーでは `null`）から読む。
 - 環境音（`AmbientAudioProvider`）はルートレイアウトに置き、ページ遷移で途切れさせない。
@@ -209,6 +211,13 @@ src/
 - サマリー：その月の積み重ね・これまでの積み重ね・机に向かった日数・累計の灯。
 - 科目バランス：科目ごとの学習時間を単色の横棒で示す（値は文字で併記）。
 - 残した一言：最近のふりかえりメモを新しい順に並べる。
+- 記録の同期：メールとパスワードでログインすると、以後の学習記録と一言が Supabase にも保存され、別の端末の書斎にも並ぶ。玄関の要素は増やさない（§3.1）ので書斎に置く。
+  - 届いた記録は `mergeLogs` で取り込む（同じ ID は端末側を優先。灯の残高は変えない）。ログイン前の記録の移行と、灯・章・科目の一覧の同期は第12回。
+  - Supabase の環境変数（`NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`）が未設定なら、端末内だけで動く。
+- 科目の整え：科目の追加・名前の変更・「しまう」「戻す」を行う。
+  - 削除はせず「しまう」（`archived: true`）に留める。しまった科目は窓辺の科目選択と共鳴の対象から外れるが、過去の記録・科目バランスには名前のまま残る。
+  - 名前は前後の空白を除いて1〜`MAX_SUBJECT_NAME_LENGTH`文字。しまった科目も含めて同じ名前は重ねない。並べられる科目は `MAX_SUBJECTS` まで。
+  - 足りない・重なるときは責めずに静かに添え書きする（例：「同じ名の科目が、もうあるようです」）。
 
 ### 3.4 `/archive` 蔵
 
@@ -375,16 +384,31 @@ src/
 - [x] お務めと朱印
 - [x] 環境音（冬の風・薪の爆ぜる音）
 
-### Phase 3（現在）：作り込み
+> フェーズの順序と週ごとの範囲は制作計画レポート（`docs/plan-report.txt` §5）に合わせる。食い違ったら計画レポートを正とし、このファイルを先に直す。
+
+### Phase 3（現在）：DB / 認証・品質
+
+- 第11回（12/4）：学習記録の同期
+  - [x] 単体テスト（Vitest）：`features/` と `lib/` の純粋関数を対象に、`*.test.ts` を対象ファイルの隣に置く。`npm test` で実行
+  - [x] 学習記録の Repository（`StudyLogRepository`。未ログイン時は従来どおり `game` に保存）
+  - [x] Supabase Auth（メールでのサインアップ・ログイン・ログアウト。書斎の「記録の同期」）
+  - [x] 学習記録テーブルと RLS（`supabase/migrations/`）、ログイン中は記録・一言を Supabase にも保存し、書斎で取り込む
+  - [ ] Supabase プロジェクトでの SQL 実行と、Vercel 本番の環境変数設定・配備
+- 第12回（12/11）：ゲーム状態の同期と利用者検証
+  - [ ] ゲーム状態（と科目の一覧）のテーブルと RLS、Repository 化
+  - [ ] LocalStorage データの初回ログイン時の移行
+  - [ ] 1週間の利用者検証（N=1）と、その結果を受けた調整
+- 第13回（12/18）：安全性・品質保証・操作性
+  - [ ] RLS の確認、入力の長さ制限・サニタイズ、秘密情報の管理確認
+  - [ ] テスト対象の拡大（お務め・解放判定・集計・Repository の入出力）と GitHub Actions での CI
+  - [ ] キーボード操作・コントラスト（WCAG AA）・省電力・タブレット表示の確認
+
+### Phase 4：作り込み（第14回 1/15）
 
 - [ ] 背景の細密化、章ごとの風景変化
 - [ ] 第三〜五章の記録とエンディング（観測塔）
-- [ ] 科目の追加・編集
-- [x] 単体テスト（Vitest）：`features/` と `lib/` の純粋関数を対象に、`*.test.ts` を対象ファイルの隣に置く。`npm test` で実行
-
-### Phase 4：DB / 認証
-
-- [ ] Supabase Auth と Repository 実装の切替、LocalStorage データの移行
+- [ ] パフォーマンス（長時間表示時の負荷）の最終調整
+- [x] 科目の追加・編集（書斎の「科目の整え」。しまう／戻す）※計画では余力枠。前倒しで実装済み
 
 ---
 

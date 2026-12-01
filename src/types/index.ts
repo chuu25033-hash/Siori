@@ -28,6 +28,8 @@ export type ChapterId = 1 | 2 | 3 | 4 | 5;
 export interface Subject {
   id: ID;
   name: string;
+  /** しまった科目。選択と共鳴からは外すが、過去の記録には名前を残すため消さない */
+  archived?: boolean;
 }
 
 /** 現実の学習記録。理解度・進捗量は持たない（CLAUDE.md §1.2） */

@@ -4,7 +4,7 @@ import type { User } from "@/types";
 
 const ENTITY = "user";
 
-// Phase 1〜3 の擬似ログイン：端末内に1件だけユーザーを保持する
+// Supabase Auth へ切り替えるまでの擬似ログイン：端末内に1件だけユーザーを保持する
 export const localUserRepository: UserRepository = {
   async getCurrent() {
     return readJson<User>(ENTITY);
