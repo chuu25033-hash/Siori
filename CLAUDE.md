@@ -128,6 +128,7 @@ src/
 ├─ lib/                     # storage, date, kanji, audio, repositories
 ├─ stores/                  # SettingsProvider, GameProvider, TimerProvider
 ├─ hooks/
+├─ test/                   # テスト用の共通ヘルパー（makeLog, makeState）
 └─ types/
 ```
 
@@ -362,7 +363,7 @@ src/
 
 ### Phase 1：UI モック＆ルーティング（完了）
 
-### Phase 2（現在）：『白夜の灯』プロトタイプ
+### Phase 2：『白夜の灯』プロトタイプ（完了）
 
 - [x] タイトル・世界観の刷新（冬の窓辺）
 - [x] 冬の基本風景（夜空・雪・雪山・街の灯・ランタン）
@@ -374,12 +375,12 @@ src/
 - [x] お務めと朱印
 - [x] 環境音（冬の風・薪の爆ぜる音）
 
-### Phase 3：作り込み
+### Phase 3（現在）：作り込み
 
 - [ ] 背景の細密化、章ごとの風景変化
 - [ ] 第三〜五章の記録とエンディング（観測塔）
 - [ ] 科目の追加・編集
-- [ ] 単体テスト（Vitest）
+- [x] 単体テスト（Vitest）：`features/` と `lib/` の純粋関数を対象に、`*.test.ts` を対象ファイルの隣に置く。`npm test` で実行
 
 ### Phase 4：DB / 認証
 
