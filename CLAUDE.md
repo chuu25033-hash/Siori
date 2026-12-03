@@ -393,7 +393,7 @@ src/
   - [x] 学習記録の Repository（`StudyLogRepository`。未ログイン時は従来どおり `game` に保存）
   - [x] Supabase Auth（メールでのサインアップ・ログイン・ログアウト。書斎の「記録の同期」）
   - [x] 学習記録テーブルと RLS（`supabase/migrations/`）、ログイン中は記録・一言を Supabase にも保存し、書斎で取り込む
-  - [ ] Supabase プロジェクトでの SQL 実行と、Vercel 本番の環境変数設定・配備
+  - [x] Supabase プロジェクトでの SQL 実行と、Vercel 本番の環境変数設定・配備
 - 第12回（12/11）：ゲーム状態の同期と利用者検証
   - [ ] ゲーム状態（と科目の一覧）のテーブルと RLS、Repository 化
   - [ ] LocalStorage データの初回ログイン時の移行
