@@ -8,18 +8,28 @@ import {
 } from "@/components/study-book/subjectEditorStyles";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/stores/AuthProvider";
+import { useSyncStatus, type SyncStatus } from "@/stores/CloudSyncProvider";
 
 type FormMode = "signIn" | "signUp";
+
+/** 同期の様子を、責めない静かな言葉で添える（CLAUDE.md §1.3） */
+const SYNC_NOTES: Record<SyncStatus, string | null> = {
+  off: null,
+  syncing: "記録を、分け合っています",
+  synced: "どの端末でも、同じ十二月の続きから過ごせます",
+  error: "いまは繋がらないようです。記録はこの端末に残っています",
+};
 
 /** Supabase が最低限求める長さ */
 const MIN_PASSWORD_LENGTH = 6;
 
 /**
- * 記録の同期（CLAUDE.md §3.3）。ログインすると学習記録が別の端末の書斎にも届く。
+ * 記録の同期（CLAUDE.md §3.3）。ログインすると学習記録・灯・十二月の進み・科目が別の端末とも揃う。
  * 玄関の要素は増やさず（§3.1）、振り返りの場である書斎に置く。
  */
 export function SyncAccount() {
   const { status, account, signIn, signUp, signOut } = useAuth();
+  const syncStatus = useSyncStatus();
   const [mode, setMode] = useState<FormMode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,6 +47,9 @@ export function SyncAccount() {
         <p className={SUBJECT_NOTE_CLASS}>
           {account?.email ?? "このアカウント"} で、記録を別の端末とも分け合っています。
         </p>
+        {SYNC_NOTES[syncStatus] && (
+          <p className={SUBJECT_NOTE_CLASS}>{SYNC_NOTES[syncStatus]}</p>
+        )}
         <div>
           <button
             type="button"
@@ -66,7 +79,7 @@ export function SyncAccount() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <p className={SUBJECT_NOTE_CLASS}>
-        ログインすると、これから残す記録が別の端末の書斎にも届きます。
+        ログインすると、この端末の記録と灯、十二月の続きが、別の端末にも届きます。
       </p>
       <input
         type="email"

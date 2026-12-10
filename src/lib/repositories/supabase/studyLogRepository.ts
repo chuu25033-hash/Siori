@@ -18,6 +18,12 @@ export function createSupabaseStudyLogRepository(supabase: SupabaseClient): Stud
       const { error } = await supabase.from(TABLE).upsert(toStudyLogRow(log, userId), { onConflict: "user_id,id" });
       if (error) throw error;
     },
+    async saveMany(userId, logs) {
+      if (logs.length === 0) return;
+      const rows = logs.map((log) => toStudyLogRow(log, userId));
+      const { error } = await supabase.from(TABLE).upsert(rows, { onConflict: "user_id,id" });
+      if (error) throw error;
+    },
     async setReflection(userId, logId, reflection) {
       const { error } = await supabase
         .from(TABLE)

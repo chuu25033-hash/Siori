@@ -56,14 +56,14 @@ export function getAdvanceOutcome(state: GameState): AdvanceOutcome {
 }
 
 /** 暦をめくった回数（お務めの判定用）。保存せず章と日から求める */
-export function daysAdvanced(state: GameState): number {
+export function daysAdvanced(state: Pick<GameState, "chapter" | "worldDay">): number {
   return (state.chapter - 1) * DAYS_IN_DECEMBER + state.worldDay - 1;
 }
 
 const addUnique = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
 /**
- * 別の端末で残した学習記録を取り込む。灯の残高は変えない（ゲーム状態の同期は第12回）。
+ * 別の端末で残した学習記録を取り込む。灯の残高は変えない（灯は進行として planSync で扱う）。
  * 同じ ID は端末側を優先し、端末側に一言がなければ届いた一言を添える。変化がなければ元の配列を返す。
  */
 export function mergeStudyLogs(local: StudyLog[], incoming: readonly StudyLog[]): StudyLog[] {

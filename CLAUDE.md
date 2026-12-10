@@ -88,7 +88,7 @@
 | フォント | `next/font/google`（Noto Serif JP / Noto Sans JP / Inter / JetBrains Mono） |
 | 音声 | Web Audio API（ノイズ生成＋フィルターによる合成。音源ファイルは使わない） |
 | 描画 | CSS / SVG / Canvas 2D |
-| 永続化 | LocalStorage（将来 Supabase） |
+| 永続化 | LocalStorage ＋ Supabase（ログイン中のみ同期） |
 | ホスティング | Vercel |
 
 > Next.js 16 は従来と API が異なる。コードを書く前に `node_modules/next/dist/docs/` の該当ガイドを読むこと（AGENTS.md）。
@@ -123,10 +123,11 @@ src/
 │  ├─ timer/                # タイマー計算（タイムスタンプ基準）
 │  ├─ missions/             # お務めの判定
 │  ├─ archive/              # 解放判定
-│  └─ study/                # 学習記録の集計
+│  ├─ study/                # 学習記録の集計
+│  └─ sync/                 # 端末とアカウントの同期（planSync）
 ├─ data/                    # 静的マスタ（balance, chapters, archives, sceneNotes, missions, subjects, guestSeed, scenery, rooms）
 ├─ lib/                     # storage, date, kanji, audio, repositories
-├─ stores/                  # SettingsProvider, GameProvider, SubjectsProvider, TimerProvider
+├─ stores/                  # SettingsProvider, AuthProvider, GameProvider, SubjectsProvider, CloudSyncProvider, TimerProvider
 ├─ hooks/
 ├─ test/                   # テスト用の共通ヘルパー（makeLog, makeState）
 └─ types/
@@ -135,14 +136,15 @@ src/
 ### 2.3 状態管理
 
 グローバル状態は以下の4つ。すべて Context + `useReducer`/`useState`、LocalStorage に永続化する。
-加えて `AuthProvider`（Supabase のログイン状態。セッションは supabase-js が保持）をルートに置き、`GameProvider` はログイン中だけ学習記録を `StudyLogRepository` 経由で Supabase にも保存する。
+加えて `AuthProvider`（Supabase のログイン状態。セッションは supabase-js が保持）をルートに置く。
+ログイン中は `CloudSyncProvider`（`GameProvider`・`SubjectsProvider` の内側）が、ゲーム状態・科目の一覧・学習記録を Supabase と分け合う（§2.5）。
 
 1. `SettingsProvider`：テーマ（薄明の窓辺／夜の窓辺）、省電力、環境音の音量。
 2. `GameProvider`：ゲーム進行（§4.1 の `GameState`）。ロジックは `features/game/gameReducer.ts`（純粋関数）。
 3. `SubjectsProvider`：科目の一覧（追加・名前の変更・しまう／戻す）。ロジックは `features/subjects/subjects.ts`（純粋関数）。保存がなければ `DEFAULT_SUBJECTS` で始める。
 4. `TimerProvider`：稼働中のタイマー。`(sanctuary)/layout.tsx` に置き、部屋を移動しても計測が続く。リロード時は LocalStorage から復元。
 
-- LocalStorage キーは `shiori:v1:<entity>`（`settings` / `user` / `game` / `subjects` / `timer`）。※旧名称のまま据え置き（既存データを保つため）。
+- LocalStorage キーは `shiori:v1:<entity>`（`settings` / `user` / `game` / `subjects` / `timer` / `syncBase`）。※旧名称のまま据え置き（既存データを保つため）。
 - LocalStorage へのアクセスは `useEffect` 後に行い、SSR／ハイドレーション不一致を防ぐ。復元前は `ready === false` として数字を出さない。
 - 描画中に `new Date()` を呼ばない（Cache Components の静的化を妨げる）。今日の日付は `useToday()`（サーバーでは `null`）から読む。
 - 環境音（`AmbientAudioProvider`）はルートレイアウトに置き、ページ遷移で途切れさせない。
@@ -151,7 +153,20 @@ src/
 
 - 擬似ログイン：玄関の「滞在を始める」で端末内にローカルユーザーを1件作る（なければ作成、あればそのまま）。
 - 見本の記録：`/?sample` で玄関を開いて「滞在をはじめる」を押すと、サンプルの学習記録（`data/guestSeed.ts`）を入れて始める（発表・動作確認用。画面にはボタンを出さない）。
-- 将来 Supabase Auth に置換する。
+- 記録の同期は Supabase Auth（メールとパスワード）。書斎の「記録の同期」から行う（§3.3）。
+
+### 2.5 同期（`features/sync/`・`CloudSyncProvider`）
+
+- 端末内（LocalStorage）を常に正として動き、ログイン中だけ Supabase と分け合う。通信できなくても画面の流れは止めない。
+- 同期の手順：Supabase のゲーム状態（`game_states`）と学習記録（`study_logs`）を取得 → 純粋関数 `planSync` でマージ → 足りない側へ送る → 端末に反映。
+- 同期する時機：ログインした直後／タブが再び表示されたとき／端末内の状態が変わったあと（`SYNC_DEBOUNCE_MS` だけ間引く）。
+- マージの規則：
+  - 灯・累計の灯・章・世界内日付：物語が先へ進んでいる側（暦をめくった回数 → 累計の灯 の順に比べる）をそのまま採る。物語は後戻りさせない。
+  - 解放済み・既読の記録、受け取り済みのお務め：和集合。
+  - 学習記録：ID ごとに和集合（端末側を優先し、一言は欠けている側を補う）。Supabase にない記録はまとめて送る。
+  - 科目の一覧：同じ ID は Supabase 側を採り、端末だけの科目は後ろに足す。同じ名前の科目が別 ID で重なったら Supabase 側に寄せ、記録の科目 ID も付け替える。
+- 初回ログイン時の移行：Supabase にゲーム状態がなければ、端末内の状態・科目・ログイン前の学習記録をそのまま送る（上の手順の特別な場合として扱う）。
+- 同期の途中で端末内の状態が変わったら、その回の反映は見送り、もう一度同期する（計測の記録を上書きしないため）。
 
 ---
 
@@ -212,7 +227,7 @@ src/
 - 科目バランス：科目ごとの学習時間を単色の横棒で示す（値は文字で併記）。
 - 残した一言：最近のふりかえりメモを新しい順に並べる。
 - 記録の同期：メールとパスワードでログインすると、以後の学習記録と一言が Supabase にも保存され、別の端末の書斎にも並ぶ。玄関の要素は増やさない（§3.1）ので書斎に置く。
-  - 届いた記録は `mergeLogs` で取り込む（同じ ID は端末側を優先。灯の残高は変えない）。ログイン前の記録の移行と、灯・章・科目の一覧の同期は第12回。
+  - 学習記録に加えて、灯・章・世界内日付・記録の解放／既読・お務め・科目の一覧も分け合い、どの端末でも同じ十二月の続きから再開できる（§2.5）。ログイン前に端末内に貯めた記録は、初回ログイン時にアカウントへ移す。
   - Supabase の環境変数（`NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`）が未設定なら、端末内だけで動く。
 - 科目の整え：科目の追加・名前の変更・「しまう」「戻す」を行う。
   - 削除はせず「しまう」（`archived: true`）に留める。しまった科目は窓辺の科目選択と共鳴の対象から外れるが、過去の記録・科目バランスには名前のまま残る。
@@ -395,8 +410,9 @@ src/
   - [x] 学習記録テーブルと RLS（`supabase/migrations/`）、ログイン中は記録・一言を Supabase にも保存し、書斎で取り込む
   - [x] Supabase プロジェクトでの SQL 実行と、Vercel 本番の環境変数設定・配備
 - 第12回（12/11）：ゲーム状態の同期と利用者検証
-  - [ ] ゲーム状態（と科目の一覧）のテーブルと RLS、Repository 化
-  - [ ] LocalStorage データの初回ログイン時の移行
+  - [x] ゲーム状態（と科目の一覧）のテーブルと RLS、Repository 化（`game_states`・`GameStateRepository`）
+  - [x] LocalStorage データの初回ログイン時の移行（`planSync`。§2.5）
+  - [ ] Supabase での SQL 実行・配備と2端末での動作確認
   - [ ] 1週間の利用者検証（N=1）と、その結果を受けた調整
 - 第13回（12/18）：安全性・品質保証・操作性
   - [ ] RLS の確認、入力の長さ制限・サニタイズ、秘密情報の管理確認

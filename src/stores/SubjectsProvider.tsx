@@ -30,6 +30,8 @@ type SubjectsContextValue = {
   rename: (id: ID, name: string) => EditOutcome;
   archive: (id: ID) => EditOutcome;
   restore: (id: ID) => EditOutcome;
+  /** 一覧をまるごと置き換える（アカウントと同期したとき） */
+  replaceAll: (subjects: Subject[]) => void;
 };
 
 const SubjectsContext = createContext<SubjectsContextValue | null>(null);
@@ -66,9 +68,15 @@ export function SubjectsProvider({ children }: { children: React.ReactNode }) {
   const archive = useCallback((id: ID) => apply(archiveSubject(subjectsRef.current, id)), [apply]);
   const restore = useCallback((id: ID) => apply(restoreSubject(subjectsRef.current, id)), [apply]);
 
+  const replaceAll = useCallback((next: Subject[]) => {
+    subjectsRef.current = next;
+    setSubjects(next);
+    writeJson(ENTITY, next);
+  }, []);
+
   const value = useMemo(
-    () => ({ ready, subjects, active: activeSubjects(subjects), add, rename, archive, restore }),
-    [ready, subjects, add, rename, archive, restore],
+    () => ({ ready, subjects, active: activeSubjects(subjects), add, rename, archive, restore, replaceAll }),
+    [ready, subjects, add, rename, archive, restore, replaceAll],
   );
 
   return <SubjectsContext value={value}>{children}</SubjectsContext>;

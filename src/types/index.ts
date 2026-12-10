@@ -61,6 +61,15 @@ export interface GameState {
   completedMissions: string[];
 }
 
+/** ゲーム状態のうち、学習記録を除いた進行（Supabase の game_states に1行で持つ） */
+export type GameProgress = Omit<GameState, "studyLogs">;
+
+/** アカウントに保存する、進行と科目の一覧 */
+export interface CloudSnapshot {
+  progress: GameProgress;
+  subjects: Subject[];
+}
+
 export type ArchiveFormat = "letter" | "diary" | "log";
 
 export interface ArchiveRecord {

@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/go
 import { AmbientAudioProvider } from "@/components/audio/AmbientAudioProvider";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { AuthProvider } from "@/stores/AuthProvider";
+import { CloudSyncProvider } from "@/stores/CloudSyncProvider";
 import { GameProvider } from "@/stores/GameProvider";
 import { SettingsProvider } from "@/stores/SettingsProvider";
 import { SubjectsProvider } from "@/stores/SubjectsProvider";
@@ -54,7 +55,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <GameProvider>
               <SubjectsProvider>
-                <AmbientAudioProvider>{children}</AmbientAudioProvider>
+                <CloudSyncProvider>
+                  <AmbientAudioProvider>{children}</AmbientAudioProvider>
+                </CloudSyncProvider>
               </SubjectsProvider>
             </GameProvider>
           </AuthProvider>

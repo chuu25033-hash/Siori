@@ -54,7 +54,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (ready) writeJson(ENTITY, state);
   }, [ready, state]);
 
-  // ログイン中は、学習記録を Supabase にも残す（別の端末の書斎でも見られるように）
   const { account } = useAuth();
   const userId = account?.id ?? null;
   const userIdRef = useRef(userId);
@@ -62,19 +61,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     userIdRef.current = userId;
   }, [userId]);
 
-  useEffect(() => {
-    const repo = getStudyLogRepository();
-    if (!ready || !userId || !repo) return;
-    let cancelled = false;
-    repo
-      .list(userId)
-      .then((logs) => !cancelled && dispatch({ type: "mergeLogs", logs }))
-      .catch((error: unknown) => console.warn("学習記録を読み込めませんでした", error));
-    return () => {
-      cancelled = true;
-    };
-  }, [ready, userId]);
-
+  // 別の端末の記録・進行の取り込みは CloudSyncProvider が行う（CLAUDE.md §2.5）。
+  // ここでは記録をすぐ送り、同期を待たずに別の端末の書斎へ届くようにする。
   // 送れなくても端末内には残っているので、計測の流れは止めない
   const remote = useCallback((run: (repo: StudyLogRepository, userId: string) => Promise<void>) => {
     const repo = getStudyLogRepository();
