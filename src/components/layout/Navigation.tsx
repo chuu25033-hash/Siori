@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ROOMS } from "@/data/rooms";
+import { hasUnreadArchive } from "@/features/archive/shelf";
 import { cn } from "@/lib/cn";
 import { useGame } from "@/stores/GameProvider";
 
@@ -10,7 +11,7 @@ export function Navigation() {
   const pathname = usePathname();
   const { ready, state } = useGame();
   const currentIndex = ROOMS.findIndex((room) => pathname.startsWith(room.href));
-  const hasUnread = ready && state.unlockedArchives.some((id) => !state.readArchives.includes(id));
+  const hasUnread = ready && hasUnreadArchive(state);
 
   return (
     <nav aria-label="間取り">
@@ -26,10 +27,10 @@ export function Navigation() {
                 // 家の奥へ進むか手前へ戻るかで、襖を引く向きを変える
                 transitionTypes={[index > currentIndex ? "nav-forward" : "nav-back"]}
                 className={cn(
-                  "relative block px-3 py-2 font-serif text-sm tracking-[0.25em] transition-colors duration-300",
+                  "relative flex items-center px-3 py-2 pointer-coarse:min-h-11 font-serif text-sm tracking-[0.25em] transition-colors duration-300",
                   active
                     ? "text-ink dark:text-kinari"
-                    : "text-ink/50 hover:text-ink/80 dark:text-kinari/50 dark:hover:text-kinari/80",
+                    : "text-ink/70 hover:text-ink/80 dark:text-kinari/60 dark:hover:text-kinari/80",
                 )}
               >
                 {room.label}

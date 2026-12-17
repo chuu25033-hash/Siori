@@ -10,6 +10,32 @@ type ModalProps = {
   children: React.ReactNode;
 };
 
+// Tab で巡る先になりうる要素（disabled や tabindex="-1" は除く）
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Tab / Shift+Tab がモーダルの外（背後の窓辺）へ抜けないよう、端で反対の端へ戻す（CLAUDE.md §5.7） */
+function trapTab(e: KeyboardEvent, panel: HTMLElement | null) {
+  if (!panel) return;
+  const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+  if (items.length === 0) {
+    e.preventDefault();
+    panel.focus();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  const inside = active instanceof Node && panel.contains(active);
+  if (e.shiftKey && (active === first || active === panel || !inside)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (active === last || !inside)) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 /** 和紙の小さな紙面を、暗がりの上に静かに置く。Esc・背景のクリックで閉じる */
 export function Modal({ label, onClose, className, children }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -24,6 +50,7 @@ export function Modal({ label, onClose, className, children }: ModalProps) {
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
+      else if (e.key === "Tab") trapTab(e, panelRef.current);
     };
     window.addEventListener("keydown", onKey);
     return () => {

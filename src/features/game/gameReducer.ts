@@ -1,5 +1,6 @@
 import { ARCHIVE_DAYS, archiveId, findArchive } from "@/data/archives";
 import { DAYS_IN_DECEMBER, LAMP_COST_PER_DAY, MAX_CHAPTER } from "@/data/balance";
+import { sanitizeReflection } from "@/features/study/reflection";
 import type { ChapterId, GameState, StudyLog } from "@/types";
 
 export type GameAction =
@@ -101,7 +102,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         studyLogs: state.studyLogs.map((log) =>
-          log.id === action.logId ? { ...log, reflection: action.reflection.trim() || undefined } : log,
+          log.id === action.logId ? { ...log, reflection: sanitizeReflection(action.reflection) } : log,
         ),
       };
     case "advanceDay": {
@@ -136,18 +137,49 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   }
 }
 
-/** 保存データの形を確かめる（壊れた・古いデータで落ちないように） */
+const isCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+const isInRange = (value: unknown, max: number): value is number => isCount(value) && value >= 1 && value <= max;
+
+const isStringList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item: unknown) => typeof item === "string");
+
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 学習記録1件の形を確かめる。書き換えられた LocalStorage で描画が落ちないように中身まで見る */
+export function isStudyLog(value: unknown): value is StudyLog {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.id === "string" &&
+    typeof v.date === "string" &&
+    DATE_KEY.test(v.date) &&
+    typeof v.startedAt === "string" &&
+    typeof v.endedAt === "string" &&
+    (v.subjectId === null || typeof v.subjectId === "string") &&
+    (v.mode === "ritsudo" || v.mode === "mukyu") &&
+    isCount(v.minutes) &&
+    typeof v.completed === "boolean" &&
+    typeof v.resonance === "boolean" &&
+    isCount(v.lampsEarned) &&
+    (v.reflection === undefined || typeof v.reflection === "string")
+  );
+}
+
+/** 保存データの形を確かめる（壊れた・古い・書き換えられたデータで落ちないように。CLAUDE.md §5.8） */
 export function isGameState(value: unknown): value is GameState {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
-    typeof v.lamps === "number" &&
-    typeof v.totalLampsEarned === "number" &&
-    typeof v.chapter === "number" &&
-    typeof v.worldDay === "number" &&
+    isCount(v.lamps) &&
+    isCount(v.totalLampsEarned) &&
+    isInRange(v.chapter, MAX_CHAPTER) &&
+    isInRange(v.worldDay, DAYS_IN_DECEMBER) &&
     Array.isArray(v.studyLogs) &&
-    Array.isArray(v.unlockedArchives) &&
-    Array.isArray(v.readArchives) &&
-    Array.isArray(v.completedMissions)
+    v.studyLogs.every(isStudyLog) &&
+    isStringList(v.unlockedArchives) &&
+    isStringList(v.readArchives) &&
+    isStringList(v.completedMissions)
   );
 }

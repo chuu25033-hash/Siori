@@ -45,6 +45,19 @@ body {
 }
 
 /*
+ * キーボードで今どこにいるかを、どの部屋・どのテーマでも見えるようにする（CLAUDE.md §5.7）。
+ * 輪の色は文字色（currentColor）に揃え、文字と同じだけのコントラストを持たせる。
+ * base 層に置き、個別の focus-visible:outline-* があればそちらを優先させる
+ */
+@layer base {
+  :where(a[href], button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/*
  * 和紙の繊維感。feTurbulence を使うのはこの静止オーバーレイ1枚だけ（CLAUDE.md §4.3.4）。
  * 最前面に置き、動く要素には一切フィルターを掛けない。背景画像として一度ラスタライズされるだけなので負荷はない。
  */

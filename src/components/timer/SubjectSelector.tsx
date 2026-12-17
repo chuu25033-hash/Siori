@@ -27,7 +27,7 @@ export function SubjectSelector({ subjects, resonanceId, value, onChange }: Subj
             onClick={() => onChange(active ? null : subject.id)}
             title={resonance ? "今日の共鳴科目（灯が一・二倍に）" : undefined}
             className={cn(
-              "glass flex items-center gap-2 rounded-full border-washi/20 bg-washi/8 px-4 py-1.5 font-sans text-xs tracking-[0.2em] transition-all duration-500",
+              "glass flex items-center gap-2 rounded-full border-washi/20 bg-washi/8 px-4 py-1.5 pointer-coarse:min-h-11 font-sans text-xs tracking-[0.2em] transition-all duration-500",
               "focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current",
               active
                 ? "border-washi/45 bg-washi/18 text-kinari"

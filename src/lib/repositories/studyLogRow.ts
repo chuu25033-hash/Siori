@@ -1,3 +1,4 @@
+import { sanitizeReflection } from "@/features/study/reflection";
 import type { ID, StudyLog } from "@/types";
 
 /** public.study_logs の1行（supabase/migrations 参照） */
@@ -31,7 +32,8 @@ export function toStudyLogRow(log: StudyLog, userId: ID): StudyLogRow {
     completed: log.completed,
     resonance: log.resonance,
     lamps_earned: log.lampsEarned,
-    reflection: log.reflection?.trim() || null,
+    // DB の check 制約（140文字）で送信ごと弾かれないよう、送る前に整える
+    reflection: (log.reflection && sanitizeReflection(log.reflection)) ?? null,
   };
 }
 
@@ -76,6 +78,8 @@ export function fromStudyLogRow(value: unknown): StudyLog | null {
     resonance: v.resonance,
     lampsEarned: v.lamps_earned,
   };
-  if (typeof v.reflection === "string" && v.reflection.trim()) log.reflection = v.reflection;
+  // 別の経路で書き込まれた値でも、端末に入る前に同じ規則で整える
+  const reflection = typeof v.reflection === "string" ? sanitizeReflection(v.reflection) : undefined;
+  if (reflection) log.reflection = reflection;
   return log;
 }

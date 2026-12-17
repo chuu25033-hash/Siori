@@ -21,7 +21,7 @@ export function RecordViewer({ record, onClose }: RecordViewerProps) {
         className="vertical-text mx-auto h-[min(62dvh,32rem)] max-w-full overflow-x-auto overflow-y-hidden"
         tabIndex={0}
       >
-        <p className="ml-8 font-serif text-xs tracking-[0.3em] text-ink/50 dark:text-kinari/50">
+        <p className="ml-8 font-serif text-xs tracking-[0.3em] text-ink/70 dark:text-kinari/60">
           {formatChapter(record.chapter)}　{formatDecemberDay(record.day)}
         </p>
         <h2 className="ml-6 font-serif text-lg tracking-[0.25em]">{record.title}</h2>
@@ -36,7 +36,7 @@ export function RecordViewer({ record, onClose }: RecordViewerProps) {
           {record.body}
         </p>
         {record.sender && (
-          <p className="mt-auto self-end font-serif text-xs tracking-[0.3em] text-ink/60 dark:text-kinari/60">
+          <p className="mt-auto self-end font-serif text-xs tracking-[0.3em] text-ink/70 dark:text-kinari/60">
             {record.sender}
           </p>
         )}
@@ -45,7 +45,7 @@ export function RecordViewer({ record, onClose }: RecordViewerProps) {
         <button
           type="button"
           onClick={onClose}
-          className="font-serif text-xs tracking-[0.3em] text-ink/60 hover:text-ink dark:text-kinari/60 dark:hover:text-kinari"
+          className="font-serif text-xs tracking-[0.3em] text-ink/70 hover:text-ink dark:text-kinari/60 dark:hover:text-kinari"
         >
           蔵に戻す
         </button>

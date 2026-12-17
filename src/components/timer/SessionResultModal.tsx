@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { MAX_REFLECTION_LENGTH, MIN_SESSION_MINUTES } from "@/data/balance";
+import { reflectionLength } from "@/features/study/reflection";
 import { formatMinutes } from "@/lib/kanji";
 import { useTimer, type SessionResult } from "@/stores/TimerProvider";
 
@@ -60,12 +61,12 @@ function SessionResultModal({ result, onClose }: SessionResultModalProps) {
       </p>
 
       <div className="mt-7 flex flex-col items-center gap-1">
-        <span className="font-serif text-xs tracking-[0.4em] text-ink/55 dark:text-kinari/55">灯った記憶の灯</span>
+        <span className="font-serif text-xs tracking-[0.4em] text-ink/70 dark:text-kinari/60">灯った記憶の灯</span>
         <span className="font-mono text-4xl font-light text-matcha tabular-nums dark:text-kohaku">
           {breakdown.total}
         </span>
       </div>
-      <dl className="mx-auto mt-4 flex w-56 flex-col gap-1 font-sans text-xs tracking-[0.12em] text-ink/65 dark:text-kinari/65">
+      <dl className="mx-auto mt-4 flex w-56 flex-col gap-1 font-sans text-xs tracking-[0.12em] text-ink/70 dark:text-kinari/65">
         {lines.map((line) => (
           <div key={line.label} className="flex justify-between">
             <dt>{line.label}</dt>
@@ -84,8 +85,15 @@ function SessionResultModal({ result, onClose }: SessionResultModalProps) {
           maxLength={MAX_REFLECTION_LENGTH}
           rows={3}
           placeholder="分からなかったことも、そのままで。"
-          className="resize-none rounded-sm border border-ink/15 bg-kinari/60 p-3 font-serif text-sm leading-relaxed tracking-[0.08em] outline-none placeholder:text-ink/35 focus:border-matcha dark:border-kinari/15 dark:bg-sumi/40 dark:placeholder:text-kinari/30 dark:focus:border-kohaku"
+          aria-describedby="reflection-count"
+          className="resize-none rounded-sm border border-ink/15 bg-kinari/60 p-3 font-serif text-sm leading-relaxed tracking-[0.08em] outline-none placeholder:text-ink/70 focus:border-matcha dark:border-kinari/15 dark:bg-sumi/40 dark:placeholder:text-kinari/60 dark:focus:border-kohaku"
         />
+        <span
+          id="reflection-count"
+          className="self-end font-mono text-[0.7rem] tracking-wider text-ink/70 tabular-nums dark:text-kinari/60"
+        >
+          {reflectionLength(reflection)} / {MAX_REFLECTION_LENGTH}
+        </span>
       </label>
 
       <div className="mt-6 flex flex-col items-center gap-2">

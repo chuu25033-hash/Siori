@@ -17,7 +17,7 @@ export function MissionBoard() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <p className="text-center font-serif text-xs leading-loose tracking-[0.15em] text-ink/60 dark:text-kinari/60">
+      <p className="text-center font-serif text-xs leading-loose tracking-[0.15em] text-ink/70 dark:text-kinari/60">
         急がなくてかまいません。務めたものから、灯を受け取ってください。
       </p>
       <ul className="flex flex-col gap-3">

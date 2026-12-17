@@ -29,13 +29,13 @@ export function MissionTag({ mission, progress, onClaim }: MissionTagProps) {
 
       <div className="flex flex-1 flex-col gap-1.5">
         <p className="font-serif text-sm tracking-[0.15em]">{mission.title}</p>
-        <p className="font-sans text-[0.7rem] tracking-[0.12em] text-ink/55 dark:text-kinari/55">{mission.note}</p>
+        <p className="font-sans text-[0.7rem] tracking-[0.12em] text-ink/70 dark:text-kinari/60">{mission.note}</p>
         {status === "pending" && (
           <div className="mt-1 flex items-center gap-3">
             <span className="h-px w-32 bg-ink/10 dark:bg-kinari/10">
               <span className="block h-full bg-matcha/70 dark:bg-kohaku/70" style={{ width: `${ratio * 100}%` }} />
             </span>
-            <span className="font-mono text-[0.65rem] text-ink/50 tabular-nums dark:text-kinari/50">
+            <span className="font-mono text-[0.65rem] text-ink/70 tabular-nums dark:text-kinari/60">
               {progress.current} / {progress.target}
               {progress.unit}
             </span>
@@ -48,7 +48,7 @@ export function MissionTag({ mission, progress, onClaim }: MissionTagProps) {
           <ShuinStamp />
         ) : (
           <>
-            <span className="font-mono text-xs text-ink/60 tabular-nums dark:text-kinari/60">灯 {mission.rewardLamps}</span>
+            <span className="font-mono text-xs text-ink/70 tabular-nums dark:text-kinari/60">灯 {mission.rewardLamps}</span>
             {status === "ready" && (
               <button
                 type="button"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { archiveId } from "@/data/archives";
-import { DAYS_IN_DECEMBER, LAMP_COST_PER_DAY, MAX_CHAPTER } from "@/data/balance";
+import { DAYS_IN_DECEMBER, LAMP_COST_PER_DAY, MAX_CHAPTER, MAX_REFLECTION_LENGTH } from "@/data/balance";
 import { makeLog, makeState } from "@/test/fixtures";
 import {
   canAdvanceDay,
@@ -9,6 +9,7 @@ import {
   gameReducer,
   getAdvanceOutcome,
   isGameState,
+  isStudyLog,
   mergeStudyLogs,
 } from "./gameReducer";
 
@@ -121,6 +122,12 @@ describe("setReflection", () => {
     const next = gameReducer(state, { type: "setReflection", logId: log.id, reflection: "   " });
     expect(next.studyLogs[0].reflection).toBeUndefined();
   });
+
+  it("上限を超える一言は切り、制御文字は除く（画面の maxLength を経ない入力にも効かせる）", () => {
+    const long = "灯".repeat(MAX_REFLECTION_LENGTH + 10);
+    const next = gameReducer(state, { type: "setReflection", logId: log.id, reflection: `\u0000${long}` });
+    expect(next.studyLogs[0].reflection).toBe("灯".repeat(MAX_REFLECTION_LENGTH));
+  });
 });
 
 describe("markArchiveRead", () => {
@@ -141,6 +148,38 @@ describe("isGameState", () => {
       expect(isGameState(value)).toBe(false);
     },
   );
+
+  it("学習記録を含む正しい形を受け入れる", () => {
+    expect(isGameState(makeState({ studyLogs: [makeLog(), makeLog({ reflection: "雪" })] }))).toBe(true);
+  });
+
+  it.each([
+    ["灯が負", { lamps: -1 }],
+    ["灯が小数", { lamps: 1.5 }],
+    ["灯が NaN", { totalLampsEarned: Number.NaN }],
+    ["章が範囲外", { chapter: 6 }],
+    ["日付が範囲外", { worldDay: 0 }],
+    ["解放済みに文字列以外", { unlockedArchives: [1] }],
+  ])("書き換えられた値を退ける：%s", (_, patch) => {
+    expect(isGameState({ ...createInitialGameState(), ...patch })).toBe(false);
+  });
+
+  it.each([
+    ["null の記録", null],
+    ["ID がない", { ...makeLog(), id: undefined }],
+    ["日付の形が違う", makeLog({ date: "12/01" })],
+    ["モードが不明", { ...makeLog(), mode: "turbo" }],
+    ["分数が負", makeLog({ minutes: -5 })],
+    ["一言が文字列でない", { ...makeLog(), reflection: { html: "<b>" } }],
+  ])("学習記録の中身が壊れていれば退ける：%s", (_, log) => {
+    expect(isGameState({ ...createInitialGameState(), studyLogs: [log] })).toBe(false);
+  });
+});
+
+describe("isStudyLog", () => {
+  it("一言のない記録も受け入れる", () => {
+    expect(isStudyLog(makeLog())).toBe(true);
+  });
 });
 
 describe("mergeStudyLogs / mergeLogs", () => {

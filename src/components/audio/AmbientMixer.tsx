@@ -23,7 +23,7 @@ export function AmbientMixer() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 font-serif text-xs tracking-[0.2em] text-ink/60 transition-colors hover:text-matcha dark:text-kinari/60 dark:hover:text-kinari"
+        className="flex items-center gap-2 pointer-coarse:min-h-11 font-serif text-xs tracking-[0.2em] text-ink/70 transition-colors hover:text-matcha dark:text-kinari/60 dark:hover:text-kinari"
       >
         <span
           aria-hidden

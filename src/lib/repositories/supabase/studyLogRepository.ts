@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fromStudyLogRow, toStudyLogRow } from "@/lib/repositories/studyLogRow";
 import type { StudyLogRepository } from "@/lib/repositories/types";
+import { sanitizeReflection } from "@/features/study/reflection";
 import type { StudyLog } from "@/types";
 
 const TABLE = "study_logs";
@@ -27,7 +28,7 @@ export function createSupabaseStudyLogRepository(supabase: SupabaseClient): Stud
     async setReflection(userId, logId, reflection) {
       const { error } = await supabase
         .from(TABLE)
-        .update({ reflection: reflection.trim() || null })
+        .update({ reflection: sanitizeReflection(reflection) ?? null })
         .eq("user_id", userId)
         .eq("id", logId);
       if (error) throw error;

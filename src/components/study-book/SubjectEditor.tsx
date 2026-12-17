@@ -77,11 +77,11 @@ export function SubjectEditor() {
 
       {archived.length > 0 && (
         <div className="flex flex-col gap-1">
-          <h3 className="font-serif text-xs tracking-[0.2em] text-ink/55 dark:text-kinari/55">しまった科目</h3>
+          <h3 className="font-serif text-xs tracking-[0.2em] text-ink/70 dark:text-kinari/60">しまった科目</h3>
           <ul className="flex flex-col">
             {archived.map((subject) => (
               <li key={subject.id} className="flex items-center gap-2 py-1.5">
-                <span className="flex-1 truncate font-sans text-sm tracking-[0.15em] text-ink/55 dark:text-kinari/55">
+                <span className="flex-1 truncate font-sans text-sm tracking-[0.15em] text-ink/70 dark:text-kinari/60">
                   {subject.name}
                 </span>
                 <button

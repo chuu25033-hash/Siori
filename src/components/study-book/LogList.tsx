@@ -19,14 +19,14 @@ const timeOf = (iso: string) => {
 /** 学習記録と、そのとき残した一言 */
 export function LogList({ logs, subjects, empty, showDate = false }: LogListProps) {
   if (logs.length === 0) {
-    return <p className="font-serif text-xs tracking-[0.15em] text-ink/50 dark:text-kinari/50">{empty}</p>;
+    return <p className="font-serif text-xs tracking-[0.15em] text-ink/70 dark:text-kinari/60">{empty}</p>;
   }
 
   return (
     <ul className="flex flex-col divide-y divide-ink/8 dark:divide-kinari/8">
       {logs.map((log) => (
         <li key={log.id} className="flex flex-col gap-1.5 py-3 first:pt-0">
-          <p className="flex flex-wrap items-baseline gap-x-3 font-sans text-xs tracking-[0.12em] text-ink/60 dark:text-kinari/60">
+          <p className="flex flex-wrap items-baseline gap-x-3 font-sans text-xs tracking-[0.12em] text-ink/70 dark:text-kinari/60">
             {showDate && <span className="font-mono tabular-nums">{log.date.slice(5).replace("-", "/")}</span>}
             <span className="font-mono tabular-nums">{timeOf(log.startedAt)}</span>
             <span>{subjectName(subjects, log.subjectId)}</span>

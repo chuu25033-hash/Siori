@@ -8,7 +8,7 @@ export function StatusLine() {
   const { ready, state } = useGame();
 
   return (
-    <p className="h-4 font-serif text-xs tracking-[0.15em] text-ink/60 dark:text-kinari/60">
+    <p className="h-4 font-serif text-xs tracking-[0.15em] text-ink/70 dark:text-kinari/60">
       {ready && (
         <>
           {formatChapter(state.chapter)}・{formatDecemberDay(state.worldDay)}

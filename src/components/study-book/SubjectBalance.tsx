@@ -14,7 +14,7 @@ export function SubjectBalance({ minutesBySubject, subjects }: SubjectBalancePro
   const max = Math.max(1, ...rows.map(([, m]) => m));
 
   if (rows.length === 0) {
-    return <p className="font-serif text-xs tracking-[0.15em] text-ink/50 dark:text-kinari/50">まだ、何も記されていません。</p>;
+    return <p className="font-serif text-xs tracking-[0.15em] text-ink/70 dark:text-kinari/60">まだ、何も記されていません。</p>;
   }
 
   return (
@@ -27,7 +27,7 @@ export function SubjectBalance({ minutesBySubject, subjects }: SubjectBalancePro
             <span className="h-2 rounded-r-sm bg-ink/5 dark:bg-kinari/5">
               <span className="block h-full rounded-r-sm bg-matcha/75" style={{ width: `${(minutes / max) * 100}%` }} />
             </span>
-            <span className="font-mono text-xs text-ink/65 tabular-nums dark:text-kinari/65">{formatMinutes(minutes)}</span>
+            <span className="font-mono text-xs text-ink/70 tabular-nums dark:text-kinari/65">{formatMinutes(minutes)}</span>
           </li>
         );
       })}

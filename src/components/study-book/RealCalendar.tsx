@@ -47,7 +47,7 @@ export function RealCalendar({ today, minutesByDate, selected, onSelect }: RealC
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between font-serif text-sm tracking-[0.2em]">
-        <button type="button" onClick={() => move(-1)} className="px-2 text-ink/50 hover:text-ink dark:text-kinari/50 dark:hover:text-kinari" aria-label="前の月">
+        <button type="button" onClick={() => move(-1)} className="px-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-ink/70 hover:text-ink dark:text-kinari/60 dark:hover:text-kinari" aria-label="前の月">
           ‹
         </button>
         <span>
@@ -57,7 +57,7 @@ export function RealCalendar({ today, minutesByDate, selected, onSelect }: RealC
           type="button"
           onClick={() => move(1)}
           disabled={isCurrentMonth}
-          className="px-2 text-ink/50 hover:text-ink disabled:opacity-20 dark:text-kinari/50 dark:hover:text-kinari"
+          className="px-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-ink/70 hover:text-ink disabled:opacity-20 dark:text-kinari/60 dark:hover:text-kinari"
           aria-label="次の月"
         >
           ›
@@ -66,7 +66,7 @@ export function RealCalendar({ today, minutesByDate, selected, onSelect }: RealC
 
       <div className="grid grid-cols-7 gap-1.5 text-center">
         {WEEKDAYS.map((w) => (
-          <span key={w} className="pb-1 font-serif text-[0.65rem] tracking-widest text-ink/45 dark:text-kinari/45">
+          <span key={w} className="pb-1 font-serif text-[0.65rem] tracking-widest text-ink/70 dark:text-kinari/60">
             {w}
           </span>
         ))}
@@ -99,7 +99,7 @@ export function RealCalendar({ today, minutesByDate, selected, onSelect }: RealC
         })}
       </div>
 
-      <div className="flex items-center justify-end gap-1.5 font-sans text-[0.65rem] tracking-widest text-ink/50 dark:text-kinari/50">
+      <div className="flex items-center justify-end gap-1.5 font-sans text-[0.65rem] tracking-widest text-ink/70 dark:text-kinari/60">
         <span className="mr-1">少</span>
         {[...LEVELS].reverse().map((l) => (
           <span key={l.min} className={cn("size-3 rounded-[2px]", l.className)} />

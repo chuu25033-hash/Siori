@@ -18,12 +18,12 @@ export default function EntrancePage() {
             <h1 className="flex flex-col items-center gap-5">
               <ruby className="font-serif text-5xl font-medium tracking-[0.35em] indent-[0.35em] sm:text-6xl">
                 白夜の灯
-                <rt className="pb-3 font-serif text-[0.65rem] font-normal tracking-[0.9em] indent-[0.9em] text-kinari/45">
+                <rt className="pb-3 font-serif text-[0.65rem] font-normal tracking-[0.9em] indent-[0.9em] text-kinari/60">
                   びゃくやのあかり
                 </rt>
               </ruby>
               {/* 英題は長いので、字間を詰めて狭い画面でも1行に収める */}
-              <span className="text-center font-mono text-[0.65rem] tracking-[0.25em] indent-[0.25em] text-kinari/45 sm:text-xs sm:tracking-[0.35em] sm:indent-[0.35em]">
+              <span className="text-center font-mono text-[0.65rem] tracking-[0.25em] indent-[0.25em] text-kinari/60 sm:text-xs sm:tracking-[0.35em] sm:indent-[0.35em]">
                 - Leave a Light in the Unending Snow -
               </span>
             </h1>

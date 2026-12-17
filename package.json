@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check:rls": "node --env-file=.env.local scripts/check-rls.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

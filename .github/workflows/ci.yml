@@ -1,0 +1,42 @@
+# push と pull request のたびに、配備の前に壊れた変更に気づくための検査（CLAUDE.md §7 第13回）
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: 依存関係を入れる
+        run: npm ci
+
+      - name: ESLint（警告ゼロ）
+        run: npm run lint -- --max-warnings=0
+
+      - name: 型チェック
+        run: npm run typecheck
+
+      - name: 単体テスト
+        run: npm test
+
+      # Supabase の環境変数は渡さない。未設定でも端末内だけで動く作りなので、そのままビルドできることも確かめる
+      - name: 本番ビルド
+        run: npm run build

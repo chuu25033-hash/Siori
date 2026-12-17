@@ -15,7 +15,7 @@ type LoopModalProps = {
 export function LoopModal({ chapter, onClose }: LoopModalProps) {
   return (
     <Modal label="年は明けなかった" onClose={onClose} className="text-center">
-      <p className="font-serif text-xs tracking-[0.4em] text-ink/50 dark:text-kinari/50">
+      <p className="font-serif text-xs tracking-[0.4em] text-ink/70 dark:text-kinari/60">
         {formatChapter(chapter)}・十二月一日
       </p>
       <h2 className="mt-6 font-serif text-xl tracking-[0.3em]">年は、明けなかった。</h2>

@@ -13,7 +13,7 @@ export function PowerSavingToggle() {
       role="switch"
       aria-checked={on}
       onClick={() => update({ powerSaving: !on })}
-      className="group flex items-center gap-2 font-sans text-xs tracking-[0.15em] text-ink/60 dark:text-kinari/60"
+      className="group flex items-center gap-2 pointer-coarse:min-h-11 font-sans text-xs tracking-[0.15em] text-ink/70 dark:text-kinari/60"
     >
       <span>省電力</span>
       <span

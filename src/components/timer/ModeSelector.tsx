@@ -36,7 +36,7 @@ export function ModeSelector({ value, onChange }: ModeSelectorProps) {
               "focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current",
               active
                 ? "bg-washi/60 text-ink shadow-[0_1px_8px_color-mix(in_oklab,var(--color-sumi)_12%,transparent)] dark:bg-washi/15 dark:text-kinari"
-                : "text-ink/55 hover:text-ink dark:text-kinari/55 dark:hover:text-kinari",
+                : "text-ink/70 hover:text-ink dark:text-kinari/60 dark:hover:text-kinari",
             )}
           >
             {mode.label}

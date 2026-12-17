@@ -122,7 +122,7 @@ src/
 │  ├─ lamps/                # calcLamps
 │  ├─ timer/                # タイマー計算（タイムスタンプ基準）
 │  ├─ missions/             # お務めの判定
-│  ├─ archive/              # 解放判定
+│  ├─ archive/              # 蔵の棚と未読の判定（shelf）
 │  ├─ study/                # 学習記録の集計
 │  └─ sync/                 # 端末とアカウントの同期（planSync）
 ├─ data/                    # 静的マスタ（balance, chapters, archives, sceneNotes, missions, subjects, guestSeed, scenery, rooms）
@@ -359,9 +359,19 @@ src/
 
 ### 5.7 アクセシビリティ
 
-- コントラスト WCAG AA を目安。キーボード操作可能。装飾は `aria-hidden`。
-- モーダルは `role="dialog"` と `aria-modal`、Esc で閉じる。
+- コントラスト WCAG AA（本文 4.5:1）を満たす。半透明の文字は、薄明（`ink` on `washi`/`kinari`）では `/70` 以上、夜（`kinari` on `aitetsu`/`sumi`・窓辺の暗がり）では `/60` 以上にする。`/35` などの薄い文字は、押せない状態（封をされた記録・灯が足りない日付ボタン）と開発用の表示に限る。
+- キーボードだけで全画面を操作できる。フォーカスの位置は `:focus-visible` の輪（文字色 `currentColor`、`globals.css`）で常に見える。
+- モーダルは `role="dialog"` と `aria-modal`、Esc で閉じる。開いている間は Tab をモーダルの中で巡らせ、閉じたら開く前の要素にフォーカスを戻す。
+- フォーカスモード中も、キー操作・タップで周縁 UI を戻す。タブレット（タッチ）の操作対象は 44px 四方を目安にする。
 - `aria-live` は節目（日付の変化・リザルト）のみ。
+
+### 5.8 安全性
+
+- Supabase の各テーブルは RLS を有効にし、`authenticated` が自分の `user_id` の行だけを select / insert / update できる（delete の方針は置かない）。匿名（未ログイン）には何も見せない。`scripts/check-rls.mjs` で本番に対して確かめる。
+- クライアントに置く鍵は publishable key（`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`）だけ。service_role / secret key はコード・環境変数のどちらにも置かない。`.env*` は Git の管理外（`.env.example` のみ管理）。
+- ふりかえり（一言メモ）は `features/study/reflection.ts` の `sanitizeReflection` を通してから保存・送信する：Unicode 正規化（NFC）、改行以外の制御文字の除去、3行以上の空行を詰める、前後の空白を除く、`MAX_REFLECTION_LENGTH`（140）文字（コードポイント単位）で切る。DB 側にも同じ長さの check 制約を置く。
+- 表示は React のテキストとしてだけ行い、`dangerouslySetInnerHTML` は `ThemeScript`（固定の文字列）以外で使わない。
+- LocalStorage・Supabase から読んだ値は `unknown` として受け、型ガード（`isGameState`・`fromStudyLogRow` 等）で中身まで検証してから使う。
 
 ---
 
@@ -414,10 +424,13 @@ src/
   - [x] LocalStorage データの初回ログイン時の移行（`planSync`。§2.5）
   - [ ] Supabase での SQL 実行・配備と2端末での動作確認
   - [ ] 1週間の利用者検証（N=1）と、その結果を受けた調整
-- 第13回（12/18）：安全性・品質保証・操作性
-  - [ ] RLS の確認、入力の長さ制限・サニタイズ、秘密情報の管理確認
-  - [ ] テスト対象の拡大（お務め・解放判定・集計・Repository の入出力）と GitHub Actions での CI
-  - [ ] キーボード操作・コントラスト（WCAG AA）・省電力・タブレット表示の確認
+- 第13回（12/18）：安全性・品質保証・操作性（§5.7・§5.8）
+  - [x] 入力の長さ制限・サニタイズ（`sanitizeReflection`）、保存データの型ガードの強化、秘密情報の管理確認
+  - [x] RLS の確認スクリプト（`npm run check:rls`。DB に届かないときは判定せず止まる）
+  - [ ] 本番での RLS の確認（Supabase のプロジェクトが休止中のため未実施。再開後に匿名・ログイン中の両方を流す）
+  - [x] テスト対象の拡大（解放判定 `features/archive/shelf`・Repository の入出力・保存データの型ガード・一言の整形）と GitHub Actions での CI（`.github/workflows/ci.yml`：lint・型チェック・テスト・ビルド）
+  - [x] キーボード操作（フォーカスの輪・モーダル内の Tab 巡回）・コントラスト（WCAG AA）・タッチ操作の大きさ（`pointer-coarse:min-h-11`）
+  - [ ] 実機（タブレット）での表示と操作の確認
 
 ### Phase 4：作り込み（第14回 1/15）
 

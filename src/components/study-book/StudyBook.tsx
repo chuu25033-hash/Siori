@@ -46,14 +46,14 @@ export function StudyBook() {
 
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-[1.1fr_1fr]">
-      <p className="font-serif text-xs leading-loose tracking-[0.15em] text-ink/60 lg:col-span-2 dark:text-kinari/60">
+      <p className="font-serif text-xs leading-loose tracking-[0.15em] text-ink/70 lg:col-span-2 dark:text-kinari/60">
         ここに記すのは、どれだけ分かったかではなく、あなたが机に向かった時間です。
       </p>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-2">
         {summary.map((s) => (
           <Paper key={s.label} className="flex flex-col gap-2 p-4">
-            <dt className="font-serif text-[0.7rem] tracking-[0.2em] text-ink/55 dark:text-kinari/55">{s.label}</dt>
+            <dt className="font-serif text-[0.7rem] tracking-[0.2em] text-ink/70 dark:text-kinari/60">{s.label}</dt>
             <dd className="font-mono text-lg tabular-nums">{s.value}</dd>
           </Paper>
         ))}
@@ -73,13 +73,13 @@ export function StudyBook() {
 
       <Paper className="p-6">
         <h2 className="mb-1 font-serif text-sm tracking-[0.3em]">科目のかたち</h2>
-        <p className="mb-4 font-sans text-[0.7rem] tracking-[0.15em] text-ink/50 dark:text-kinari/50">これまでの学習時間</p>
+        <p className="mb-4 font-sans text-[0.7rem] tracking-[0.15em] text-ink/70 dark:text-kinari/60">これまでの学習時間</p>
         <SubjectBalance minutesBySubject={minutesBySubject(logs)} subjects={subjects} />
       </Paper>
 
       <Paper className="p-6">
         <h2 className="mb-1 font-serif text-sm tracking-[0.3em]">科目の整え</h2>
-        <p className="mb-4 font-sans text-[0.7rem] tracking-[0.15em] text-ink/50 dark:text-kinari/50">
+        <p className="mb-4 font-sans text-[0.7rem] tracking-[0.15em] text-ink/70 dark:text-kinari/60">
           窓辺で選ぶ科目。しまっても、これまでの記録は残ります
         </p>
         <SubjectEditor />
